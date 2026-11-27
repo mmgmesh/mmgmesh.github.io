@@ -153,7 +153,11 @@ dialog::backdrop{background:#000a}
 .msg .who{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .reply{background:none;border:none;color:var(--muted);padding:0 4px;min-height:0 !important;font-size:16px;line-height:1}
 .reply:hover,.reply.on{color:var(--acc)}
-.reply small{font-size:11px;margin-left:2px}
+.reply small{font-size:11px;margin-left:4px}
+.dot-g,.dot-r{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle}
+.dot-g{background:var(--acc)}
+.dot-r{background:var(--err)}
+.resend{background:none;border:1px solid var(--line);border-radius:6px;color:var(--warn);font-size:11px;padding:1px 6px;min-height:0 !important;margin-left:6px}
 .msg .who .acts{display:inline-flex;gap:2px}
 .heard{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);font-size:11px;line-height:1.5}
 .tbadge{position:absolute;top:8px;right:10px;background:var(--acc2);color:#fff;border-radius:99px;font-size:12px;font-style:normal;padding:1px 8px}
@@ -402,6 +406,7 @@ nav#nav,#navBackdrop{display:none !important}
 </section>
 
 <dialog id="chDlg">
+  <span tabindex="-1" autofocus></span>
   <h2 id="chDlgTitle">Añadir canal</h2>
   <div class="grid">
     <div class="fields">
@@ -542,7 +547,7 @@ nav#nav,#navBackdrop{display:none !important}
 </main>
 </div>
 
-<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button id="dlgClose">Cerrar</button></div></dialog>
+<dialog id="dlg"><span tabindex="-1" autofocus></span><div id="dlgBody"></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button id="dlgClose">Cerrar</button></div></dialog>
 <div id="toasts"></div>
 
 <script>
@@ -1176,25 +1181,43 @@ async function sendFrom(key, input, onCnt){
   if (!key || !text) return;
   if (enc.encode(text).length > MAX_TEXT) return toast('Mensaje demasiado largo (máx. ' + MAX_TEXT + ' bytes)', 'warn');
   input.value = ''; onCnt();
-  const ts = nextTs();
-  const m = { dir: 'out', text, ts, status: 'enviando' };
+  const m = { dir: 'out', text, ts: nextTs(), status: 'enviando', attempt: 0 };
   (S.convs[key] ||= []).push(m); refreshMsgViews(key); renderConvs();
+  await transmit(key, m);
+}
+async function transmit(key, m){
+  m.status = 'enviando'; m.sentAt = Date.now(); refreshMsgViews(key);
   try {
     if (key.startsWith('ch:')) {
       const idx = +key.slice(3);
-      await simple(new W().u8(CMD.SEND_CHAN_TXT).u8(0).u8(idx).u32(ts).str(text).out(), [RESP.OK, RESP.SENT]);
+      await simple(new W().u8(CMD.SEND_CHAN_TXT).u8(0).u8(idx).u32(m.ts).str(m.text).out(), [RESP.OK, RESP.SENT]);
       m.status = 'enviado';
-      watchEcho(m, key, idx, text);
+      watchEcho(m, key, idx, m.text);
+      // si en 30 s ningún repetidor lo reenvía, se ofrece reenviar
+      setTimeout(() => refreshMsgViews(key), 31000);
     } else {
       const c = S.contacts.get(key.slice(2));
       if (!c) throw new Error('Contacto desconocido');
-      const f = await simple(new W().u8(CMD.SEND_TXT).u8(0).u8(0).u32(ts).bytes(c.pub.slice(0, 6)).str(text).out(), [RESP.SENT]);
+      const f = await simple(new W().u8(CMD.SEND_TXT).u8(0).u8(m.attempt || 0).u32(m.ts).bytes(c.pub.slice(0, 6)).str(m.text).out(), [RESP.SENT]);
       const r = new R(f, 1); m.flood = !!r.u8(); m.ack = r.u32(); const to = r.u32();
       m.status = 'enviado'; S.ackMap.set(m.ack, m);
       setTimeout(() => { if (m.status === 'enviado') { m.status = 'sin confirmar'; saveStore(); refreshMsgViews(key); } }, Math.max(to, 5000) + 3000);
     }
   } catch (e) { m.status = 'error'; toast('No se pudo enviar: ' + e.message, 'err'); }
   saveStore(); refreshMsgViews(key);
+}
+// ¿Se puede reenviar? Directos: sin confirmar o con error. Canal: con error o sin ningún repetidor en 30 s.
+function canResend(key, m){
+  if (m.dir !== 'out' || m.status === 'enviando') return false;
+  if (m.status === 'error' || m.status === 'sin confirmar') return true;
+  return key.startsWith('ch:') && m.status === 'enviado' && !(m.heard && m.heard.length) && m.sentAt && Date.now() - m.sentAt > 30000;
+}
+async function resendMsg(key, id){
+  const m = (S.convs[key] || []).find(x => msgId(x) === id); if (!m || !transport) return;
+  delete m.heard;
+  if (key.startsWith('ch:')) m.ts = nextTs();            // canal: paquete nuevo (los repetidores descartan el repetido)
+  else m.attempt = Math.min((m.attempt || 0) + 1, 3);     // directo: misma hora y nº de intento (el destinatario no lo duplica)
+  await transmit(key, m);
 }
 
 /* ------------------------------ Push ------------------------------ */
@@ -1828,7 +1851,7 @@ function openChannelEditor(idx){
   $('chDlgTitle').textContent = editing ? 'Editar canal «' + editing.name + '»' : 'Añadir canal';
   $('chName').value = editing ? editing.name : ''; $('chKey').value = editing ? editing.keyHex : '';
   $('chDelete').hidden = !editing;
-  $('chDlg').showModal(); (editing ? $('chKey') : $('chName')).focus();
+  $('chDlg').showModal();
 }
 function convList(){
   const ch = S.channels.filter(c => !c.empty).map(c => ({ key: 'ch:' + c.idx, name: c.name || ('Canal ' + c.idx), icon: '📡' }));
@@ -1873,8 +1896,12 @@ function renderMsgs(){
   fillMsgBox($('msgs'), key);
 }
 const openRoutes = new Set();
-const msgId = m => (m.ts || 0) + '-' + (m.rx || 0);
+const msgId = m => (m.rx ? m.ts + '-' + m.rx : 'o' + (m.oid ||= Math.random().toString(36).slice(2, 9)));
 function fillMsgBox(box, key){
+  // si el usuario está seleccionando texto dentro de los mensajes, no se redibuja hasta que termine
+  const sel = window.getSelection();
+  if (box.dataset.key === key && sel && !sel.isCollapsed && sel.anchorNode && box.contains(sel.anchorNode)) { box.dataset.pending = key; return; }
+  delete box.dataset.pending;
   const arr = S.convs[key] || [];
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   box.innerHTML = arr.length ? arr.map(m => {
@@ -1882,11 +1909,12 @@ function fillMsgBox(box, key){
     if (m.dir === 'in') { if (m.path != null) meta.push(m.path === 0xFF ? 'directo' : saltos(m.path & 0x3F)); if (m.snr != null) meta.push('SNR ' + m.snr + ' dB'); }
     else { meta.push(statusIcon(m)); if (m.rtt) meta.push(m.rtt + ' ms'); }
     const id = msgId(m), nh = m.heard ? m.heard.length : 0, open = openRoutes.has(id);
-    const routesBtn = m.dir === 'in' && nh ? '<button class="reply' + (open ? ' on' : '') + '" data-routes="' + id + '" title="Ver rutas">📶<small>' + nh + '</small></button>' : '';
+    const routesBtn = m.dir === 'in' && nh ? '<button class="reply' + (open ? ' on' : '') + '" data-routes="' + id + '" title="Ver rutas"><i class="dot-g"></i><small>' + nh + '</small></button>' : '';
     const replyBtn = m.dir === 'in' && m.sender ? '<button class="reply" data-reply="' + esc(m.sender) + '" title="Responder">↩</button>' : '';
     const who = m.dir === 'in' && (m.sender || nh) ? '<div class="who"><span>' + esc(m.sender || '') + '</span><span class="acts">' + routesBtn + replyBtn + '</span></div>' : '';
-    const echoBtn = m.dir === 'out' && nh ? ' <button class="reply' + (open ? ' on' : '') + '" data-routes="' + id + '" title="Repetidores que lo reenviaron">🔁<small>Repetido por ' + nh + '</small></button>' : '';
-    return '<div class="msg ' + m.dir + '" data-mid="' + id + '">' + who + linkify(esc(m.text)) + '<div class="meta">' + esc(meta.join(' · ')) + echoBtn + '</div>' + (open ? heardHtml(m) : '') + '</div>';
+    const echoBtn = m.dir === 'out' && nh ? ' <button class="reply' + (open ? ' on' : '') + '" data-routes="' + id + '" title="Repetidores que lo reenviaron"><i class="dot-r"></i><small>Repetido por ' + nh + '</small></button>' : '';
+    const resendBtn = canResend(key, m) ? '<button class="resend" data-resend="' + id + '" title="Reenviar">↻ Reenviar</button>' : '';
+    return '<div class="msg ' + m.dir + '" data-mid="' + id + '">' + who + linkify(esc(m.text)) + '<div class="meta">' + esc(meta.join(' · ')) + echoBtn + resendBtn + '</div>' + (open ? heardHtml(m) : '') + '</div>';
   }).join('') : '<div class="empty">Sin mensajes</div>';
   if (atBottom || box.dataset.key !== key) box.scrollTop = box.scrollHeight;
   box.dataset.key = key;
@@ -2054,11 +2082,12 @@ $('chSend').onclick = sendChannelView;
 // Responder: pone «@[Nombre] » al principio del cuadro de escritura
 function onReply(e){
   // ver/ocultar rutas: con el botón 📶 o tocando el mensaje (salvo enlaces y otros botones)
+  const key0 = e.currentTarget.id === 'chMsgs' ? 'ch:' + S.chView : S.active;
+  const rs = e.target.closest('[data-resend]');
+  if (rs) { resendMsg(key0, rs.dataset.resend); return; }
   const rb = e.target.closest('[data-routes]');
-  const bubble = !rb && !e.target.closest('a,button') && e.target.closest('.msg[data-mid]');
-  if (rb || bubble) {
-    const id = rb ? rb.dataset.routes : bubble.dataset.mid;
-    if (!rb && !(bubble.querySelector('[data-routes]'))) return;
+  if (rb) {
+    const id = rb.dataset.routes;
     openRoutes.has(id) ? openRoutes.delete(id) : openRoutes.add(id);
     const key = e.currentTarget.id === 'chMsgs' ? 'ch:' + S.chView : S.active;
     fillMsgBox(e.currentTarget, key);
@@ -2071,6 +2100,10 @@ function onReply(e){
   input.focus(); input.setSelectionRange(input.value.length, input.value.length);
 }
 $('chMsgs').addEventListener('click', onReply);
+document.addEventListener('selectionchange', () => {
+  const sel = window.getSelection(); if (sel && !sel.isCollapsed) return;
+  for (const id of ['chMsgs', 'msgs']) { const b = $(id); if (b.dataset.pending) fillMsgBox(b, b.dataset.pending); }
+});
 $('msgs').addEventListener('click', onReply);
 document.querySelectorAll('.mapf').forEach(x => x.addEventListener('change', () => renderMap(false)));
 $('mapFit').onclick = () => renderMap(true);
