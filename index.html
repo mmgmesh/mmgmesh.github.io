@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161d23">
+<meta name="mobile-web-app-capable" content="yes">
+<title>MMG AC4VK V1.0</title>
+<style>
+:root{
+  --bg:#0f1418; --panel:#161d23; --panel2:#1d262e; --line:#2a3640; --text:#e3eaef; --muted:#8b9aa6;
+  --acc:#3ccf91; --acc2:#2a9d6f; --warn:#e8b04a; --err:#e5625c; --blue:#5aa9e6;
+  --r:10px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--acc2);border-color:var(--acc2);color:#fff}
+button.pri:hover:not(:disabled){background:var(--acc)}
+button.danger{border-color:#5a2c2a;color:#ffb3ae}
+button.danger:hover:not(:disabled){border-color:var(--err)}
+button.sm{padding:3px 8px;font-size:12px}
+input,select,textarea{background:#0c1115;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+input[type=checkbox]{width:auto}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 14px}
+h3{font-size:14px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mono{font-family:var(--mono);font-size:12px;word-break:break-all}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stat .v{font-size:20px;font-weight:600;margin-top:2px}
+.stat .k{color:var(--muted);font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:var(--acc);border-color:#245c45}
+.pill.warn{color:var(--warn);border-color:#5d4a22}
+.pill.err{color:var(--err);border-color:#5a2c2a}
+
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header .logo{font-weight:700;letter-spacing:.02em}
+header .logo span{color:var(--acc)}
+#connState{display:flex;align-items:center;gap:8px;margin-left:auto}
+.dot{width:9px;height:9px;border-radius:50%;background:#555}
+.dot.on{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.dot.busy{background:var(--warn)}
+
+.app{display:flex;height:calc(100% - 55px)}
+nav{width:190px;border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:4px;background:var(--panel)}
+nav button{text-align:left;background:none;border:1px solid transparent;display:flex;justify-content:space-between;align-items:center}
+nav button.active{background:var(--panel2);border-color:var(--line);color:var(--acc)}
+nav .badge{background:var(--acc2);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;min-width:20px;text-align:center}
+main{flex:1;overflow:auto;padding:18px}
+section{display:none}
+section.active{display:block}
+
+/* Chat */
+.chat{display:flex;height:calc(100vh - 92px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+#tab-chat .convs{display:none}
+.convs{width:260px;border-right:1px solid var(--line);overflow:auto}
+.convs .grp{padding:8px 12px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:var(--panel2)}
+.conv{padding:9px 12px;border-bottom:1px solid #1f2930;cursor:pointer;display:flex;justify-content:space-between;gap:6px}
+.conv:hover{background:#1a232a}
+.conv.active{background:#1f2b33;box-shadow:inset 3px 0 var(--acc)}
+.conv .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv .p{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane{flex:1;display:flex;flex-direction:column;min-width:0}
+.pane-h{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:72%;padding:8px 11px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);align-self:flex-start;white-space:pre-wrap;word-wrap:break-word}
+.msg.out{align-self:flex-end;background:#173a2c;border-color:#245c45}
+.msg .meta{font-size:11px;color:var(--muted);margin-top:3px}
+.msg .who{font-size:12px;color:var(--blue);font-weight:600;margin-bottom:2px}
+.composer{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.composer textarea{resize:none;height:42px}
+.cnt{font-size:11px;color:var(--muted);align-self:center;min-width:52px;text-align:right}
+
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid #222d35;vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:12px}
+tr:hover td{background:#19222a}
+.ico{font-size:16px}
+.actions{display:flex;gap:4px;flex-wrap:wrap}
+
+#log{max-height:calc(100vh - 170px);overflow:auto;font-family:var(--mono);font-size:12px}
+#log div{padding:2px 0;border-bottom:1px solid #1b242b}
+#log .tx{color:#9fd3ff}
+#log .rx{color:#b9f2d4}
+#log .push{color:#f3d48a}
+
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--acc);padding:9px 14px;border-radius:8px;max-width:360px;box-shadow:0 6px 20px #0008}
+.toast.err{border-left-color:var(--err)}
+.toast.warn{border-left-color:var(--warn)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:var(--r);padding:20px;max-width:560px;width:92%}
+dialog::backdrop{background:#000a}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.welcome{max-width:640px;margin:40px auto}
+.welcome li{margin:6px 0}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px}
+.kv div:nth-child(odd){color:var(--muted)}
+.setrow{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;padding:16px 4px;border-bottom:1px solid #222d35;align-items:center}
+.setrow:last-child{border-bottom:none}
+.sethead h4{margin:0 0 3px;font-size:14px}
+.sethead p{margin:0;color:var(--muted);font-size:12px}
+.settings{padding:4px 18px}
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field{flex:1 1 140px;min-width:120px;max-width:240px}
+.field.xs{flex:0 0 80px;min-width:80px}.field.sm{flex:0 1 120px}.field.w2{flex:2 1 220px;max-width:none}.field.w3{flex:3 1 240px;max-width:none}.field.w4{flex:4 1 300px;max-width:none}
+.inl{display:flex;gap:6px}.inl input,.inl select{flex:1;min-width:0}
+.chk{color:var(--text);font-size:13px;margin:0 0 8px;gap:6px}
+.admin-grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:12px;align-items:start}
+.subnav[hidden]{display:none}
+.subnav{display:flex;flex-direction:column;gap:2px;margin:0 0 4px 14px;border-left:1px solid var(--line);padding-left:6px}
+.subitem{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--muted)}
+.subitem span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subitem:hover{background:var(--panel2);color:var(--text)}
+.subitem.active{background:var(--panel2);color:var(--acc)}
+.subitem .badge{flex-shrink:0}
+.chrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid #222d35;cursor:pointer;border-radius:6px}
+.chrow:hover{background:#1a242c}
+#map{position:relative;z-index:0;height:calc(100vh - 130px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.leaflet-popup-content{font:13px/1.4 system-ui,sans-serif}
+.leaflet-popup-content button{margin-top:6px;padding:3px 8px;font-size:12px;color:#222;background:#eee;border-color:#ccc}
+.combo{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--panel2);border:1px solid var(--line);border-radius:8px;margin-top:4px;max-height:320px;overflow:auto;box-shadow:0 8px 24px #000a}
+.combo div{padding:7px 10px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.combo div:hover,.combo div.hl{background:#24323c}
+.combo .meta{color:var(--muted);font-size:12px;white-space:nowrap}
+#aConsole{height:280px;overflow:auto;background:#0c1115;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:var(--mono);font-size:12px;white-space:pre-wrap}
+#aConsole .o{color:#9fd3ff}#aConsole .i{color:#b9f2d4}#aConsole .e{color:var(--err)}
+@media (max-width:1100px){.admin-grid{grid-template-columns:1fr}.setrow{grid-template-columns:1fr;gap:10px}}
+
+.sendbtn{flex:0 0 40px;width:40px;height:44px;min-height:44px;padding:0;border:none !important;background:none !important;color:var(--acc) !important;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;align-self:flex-end}
+.sendbtn svg{width:28px;height:28px}
+.sendbtn:disabled{color:var(--muted) !important}
+.composer textarea{flex:1}
+.composer .cnt{display:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.tile b{font-size:36px;font-weight:400;line-height:1}
+.tile span{font-size:14px}
+.tile:active{background:var(--panel2)}
+.tile{min-width:0}
+.chtile span{text-align:center;padding:0 6px;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;line-height:1.25}
+.msg a{color:var(--blue);text-decoration:underline;word-break:break-all}
+.msg .who{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.reply{background:none;border:none;color:var(--muted);padding:0 4px;min-height:0 !important;font-size:16px;line-height:1}
+.reply:hover,.reply.on{color:var(--acc)}
+.reply small{font-size:11px;margin-left:2px}
+.msg .who .acts{display:inline-flex;gap:2px}
+.heard{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);font-size:11px;line-height:1.5}
+.tbadge{position:absolute;top:8px;right:10px;background:var(--acc2);color:#fff;border-radius:99px;font-size:12px;font-style:normal;padding:1px 8px}
+.tile.blepick{height:auto !important;min-height:52px;padding:12px 14px;width:100%;margin-bottom:8px;flex-direction:row;justify-content:flex-start}
+.blepick span{font-size:16px}
+.connbtn{background:var(--panel2);border-color:var(--line)}
+.connbtn.busy{background:#5d4a22;border-color:var(--warn);color:#fff}
+.connbtn.on{background:var(--acc2);border-color:var(--acc);color:#fff;box-shadow:0 0 10px #3ccf9166}
+nav#nav,#navBackdrop{display:none !important}
+.homebtn{background:var(--panel2);white-space:nowrap}
+.homebtn.active{border-color:var(--acc);color:var(--acc)}
+/* ======================= Móvil ======================= */
+.menu-btn,.mob,.mobonly,td.cmeta{display:none}
+@media (max-width:760px){
+  html,body{font-size:15px}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  header{gap:8px;padding:8px 10px;position:sticky;top:0;z-index:30}
+  .menu-btn{display:inline-flex;align-items:center;font-size:20px;padding:2px 10px;min-height:38px;background:none}
+  header .logo{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  header .lbl{display:none} header .mob{display:inline}
+  header button{min-width:42px;padding:6px 10px}
+  .homebtn{padding:6px 10px;font-size:14px}
+  #btnSerial:disabled{display:none}
+  .app{height:calc(100dvh - 54px)}
+  nav{position:fixed;top:0;left:0;bottom:0;width:80vw;max-width:300px;z-index:40;transform:translateX(-105%);transition:transform .2s ease;overflow:auto;padding:14px 10px calc(14px + env(safe-area-inset-bottom))}
+  nav.open{transform:none;box-shadow:8px 0 30px #000a}
+  #navBackdrop{position:fixed;inset:0;background:#000a;z-index:35}
+  .mobonly{display:block} #navConn{padding:4px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:8px;font-size:13px}
+  nav button{padding:12px;font-size:15px}
+  .subitem{padding:10px;font-size:14px}
+  main{padding:10px}
+  button{min-height:38px} button.sm{min-height:34px;padding:5px 10px}
+  input,select,textarea{font-size:16px}
+  .card{padding:12px}
+  .grid.g4{grid-template-columns:1fr 1fr;gap:8px}
+  .stat .v{font-size:17px}
+  .kv{grid-template-columns:115px 1fr}
+  .welcome{margin:10px auto}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  #homeChannels .chtile:nth-child(n+10){display:none}
+  .tile{height:104px} .tile b{font-size:32px} .tile span{font-size:13px}
+  /* chats (canales y directos) */
+  .chat{height:calc(100dvh - 76px);border-radius:8px}
+  .pane-h{padding:8px 10px;flex-wrap:wrap}
+  .msgs{padding:10px}
+  .msg{max-width:88%}
+  .composer{padding:8px;gap:6px}
+  .composer textarea{height:44px}
+  .cnt{min-width:0;font-size:10px}
+  /* contactos en tarjetas:  icono · nombre · ruta  /  último anuncio · posición · clave  /  botones */
+  #tab-contacts > .row > input, #tab-contacts > .row > select{max-width:none !important;flex:1 1 45%}
+  #tab-contacts table, #tab-contacts tbody{display:block;width:100%}
+  #tab-contacts thead{display:none}
+  #tab-contacts tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px;border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px 12px;background:var(--panel2)}
+  #tab-contacts tr:hover td{background:none}
+  #tab-contacts td{display:block;border:none;padding:0;width:auto}
+  #tab-contacts td.ico{flex:0 0 26px;font-size:18px;text-align:center}
+  #tab-contacts td.cname{flex:1 1 0;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tab-contacts td[data-label="Ruta"]{flex:0 0 auto}
+  #tab-contacts td[data-label="Último anuncio"],#tab-contacts td[data-label="Posición"],#tab-contacts td[data-label="Clave"]{display:none}
+  #tab-contacts td.cmeta .mono{word-break:normal;white-space:nowrap}
+  #tab-contacts td.cmeta .nw{white-space:nowrap}
+  #tab-contacts td.cmeta{display:block;flex:1 1 100%;padding-left:34px;font-size:12px;color:var(--muted);line-height:1.5}
+  #tab-contacts td.cact{flex:1 1 100%;padding:8px 0 0 34px}
+  #tab-contacts td.cact .actions{display:flex;flex-wrap:wrap;gap:6px}
+  #tab-contacts td.cact .actions .lbl{display:none}
+  #tab-contacts td.cact button{min-width:40px;min-height:36px}
+  #tab-contacts td[colspan]{flex:1 1 100%}
+  /* mapa, repetidores, configuración */
+  #map{height:calc(100dvh - 128px)}
+  #aConsole{height:220px}
+  .settings{padding:2px 12px}
+  .setrow{padding:12px 0}
+  .field,.field.sm{max-width:none;flex:1 1 130px}
+  .field.xs{flex:1 1 70px}
+  dialog{width:96%;padding:16px;max-height:90dvh;overflow:auto}
+  #toasts{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}
+  .toast{max-width:none}
+  .combo{max-height:50dvh}
+}
+</style>
+</head>
+<body>
+<header>
+  <button id="btnHome" class="homebtn" title="Inicio">🏠 Inicio</button>
+  <button id="btnMenu" class="menu-btn" aria-label="Menú" hidden>☰</button>
+  <div class="logo">MMG <span>AC4VK</span> V1.0</div>
+  <div style="flex:1"></div>
+  <button id="btnSerial" class="connbtn" title="Conectar por cable USB">🔌 <span class="lbl">USB</span></button>
+  <button id="btnBle" class="connbtn" title="Conectar por Bluetooth">ᛒ <span class="lbl">Bluetooth</span></button>
+  <button id="btnDisc" class="danger" disabled title="Desconectar"><span class="lbl">Desconectar</span><span class="mob">✕</span></button>
+  <span id="connText" hidden>Sin conexión</span>
+</header>
+
+<div class="app">
+<div id="navBackdrop" hidden></div>
+<nav id="nav">
+  <div id="navConn" class="mobonly muted">Sin conexión</div>
+  <button data-tab="home">🏠 Inicio</button>
+  <button data-tab="dash" class="active">📊 Panel</button>
+  <button data-tab="map">🗺️ Mapa</button>
+  <button data-tab="contacts">👥 Contactos <span><span class="badge" id="unreadBadge" hidden>0</span> <span class="muted" id="contactCount"></span></span></button>
+  <button data-tab="channels">📡 Canales <span class="muted" id="navChArrow">▸</span></button>
+  <div id="navChannels" class="subnav" hidden></div>
+  <button data-tab="admin">📶 Repetidores</button>
+  <button data-tab="settings">⚙️ Configuración</button>
+  <button data-tab="log">🧾 Registro</button>
+</nav>
+<main>
+
+<!-- PANEL -->
+<section id="tab-home">
+  <h3 style="margin:0 0 10px">Canales</h3>
+  <div class="tiles" id="homeChannels"></div>
+  <div class="tiles" id="tiles" style="margin-top:18px">
+    <button class="tile" data-allch="1"><b>📋</b><span>Todos los canales</span><i class="tbadge" id="tbAllCh" hidden></i></button>
+    <button class="tile" data-go="dash"><b>📊</b><span>Panel</span></button>
+    <button class="tile" data-go="map"><b>🗺️</b><span>Mapa</span></button>
+    <button class="tile" data-go="contacts"><b>👥</b><span>Contactos</span><i class="tbadge" id="tbContacts" hidden></i></button>
+    <button class="tile" data-go="admin"><b>📶</b><span>Repetidores</span></button>
+    <button class="tile" data-go="settings"><b>⚙️</b><span>Configuración</span></button>
+    <button class="tile" data-go="log"><b>🧾</b><span>Registro</span></button>
+  </div>
+</section>
+
+<section id="tab-dash" class="active">
+  <div id="welcome" class="welcome card" style="text-align:center">
+    <h2 style="font-size:22px;margin-bottom:8px">MMG <span style="color:var(--acc)">AC4VK</span> V1.0 CLIENTE</h2>
+    <p class="muted" style="margin:0 0 6px">Solo recomendado para Chrome en todos los dispositivos.</p>
+    <p id="compat" style="margin:0"></p>
+  </div>
+  <div id="dash" hidden>
+    <div class="grid g4" style="margin-bottom:12px">
+      <div class="card stat"><div class="k">Nombre</div><div class="v" id="dName">—</div></div>
+      <div class="card stat"><div class="k">Batería</div><div class="v" id="dBatt">—</div></div>
+      <div class="card stat"><div class="k">Contactos</div><div class="v" id="dContacts">—</div></div>
+      <div class="card stat"><div class="k">Almacenamiento</div><div class="v" id="dStorage">—</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Dispositivo</h3>
+        <div class="kv" id="dDevice"></div>
+      </div>
+      <div class="card">
+        <h3>Radio</h3>
+        <div class="kv" id="dRadio"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Acciones rápidas</h3>
+      <div class="row">
+        <button id="qAdvZero">📣 Anuncio (zero-hop)</button>
+        <button id="qAdvFlood">📣 Anuncio (flood)</button>
+        <button id="qSync">🔄 Sincronizar mensajes</button>
+        <button id="qTime">🕒 Sincronizar hora</button>
+        <button id="qRefresh">↻ Refrescar todo</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Clave pública</h3>
+      <div class="mono" id="dPub"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section id="tab-chat">
+  <div class="chat">
+    <div class="convs" id="convs"></div>
+    <div class="pane">
+      <div class="pane-h" id="paneHead"><span class="muted">Selecciona una conversación</span></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="composer">
+        <textarea id="msgInput" placeholder="Escribe un mensaje… (Enter para enviar, Shift+Enter salto de línea)" disabled></textarea>
+        <span class="cnt" id="msgCnt"></span>
+        <button class="pri sendbtn" id="msgSend" disabled title="Enviar" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21.85 12 3.4 3.6 3.39 10.2 16.5 12 3.39 13.8z"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAPA -->
+<section id="tab-map">
+  <div class="row" style="margin-bottom:10px">
+    <label class="row chk" style="margin:0"><input type="checkbox" class="mapf" value="1" checked> 💬 Chat</label>
+    <label class="row chk" style="margin:0"><input type="checkbox" class="mapf" value="2" checked> 📶 Repetidores</label>
+    <label class="row chk" style="margin:0"><input type="checkbox" class="mapf" value="3" checked> 🏠 Salas</label>
+    <label class="row chk" style="margin:0"><input type="checkbox" class="mapf" value="4" checked> 🌡️ Sensores</label>
+    <button class="sm" id="mapFit">⤢ Ver todos</button>
+    <button class="sm" id="mapMe">📍 Mi nodo</button>
+    <span class="muted" id="mapInfo" style="margin-left:auto"></span>
+    <button class="sm" id="mapClose" title="Cerrar mapa">✕ Cerrar</button>
+  </div>
+  <div id="map"><div class="empty" id="mapMsg">Cargando mapa…</div></div>
+</section>
+
+<!-- CONTACTOS -->
+<section id="tab-contacts">
+  <div class="row" style="margin-bottom:12px">
+    <input id="cSearch" placeholder="Buscar por nombre o clave…" style="max-width:280px">
+    <select id="cType" style="max-width:170px">
+      <option value="">Todos los tipos</option>
+      <option value="1">💬 Chat</option>
+      <option value="2">📶 Repetidor</option>
+      <option value="3">🏠 Sala</option>
+      <option value="4">🌡️ Sensor</option>
+    </select>
+    <select id="cSort" style="max-width:190px">
+      <option value="heard">Último anuncio</option>
+      <option value="name">Nombre</option>
+    </select>
+    <button id="cReload">↻ Recargar</button>
+    <button id="cImport">📥 Importar tarjeta</button>
+  </div>
+  <div id="pendingBox" class="card" style="margin-bottom:12px" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Anuncios pendientes de añadir <span id="pendingCount"></span></h3>
+      <span class="row"><button class="sm pri" id="pendingAll">Añadir todos</button><button class="sm" id="pendingNone">Ignorar todos</button></span></div>
+    <div id="pendingList"></div>
+  </div>
+  <div id="blockedBox" class="card" style="margin-bottom:12px" hidden>
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">🚫 Bloqueados <span id="blockedCount"></span></h3><button class="sm" id="blockedToggle">Mostrar</button></div>
+    <div id="blockedList" hidden style="margin-top:10px"></div>
+  </div>
+  <div class="card" style="padding:6px 10px">
+    <table>
+      <thead><tr><th></th><th>Nombre</th><th>Último anuncio</th><th>Ruta</th><th>Posición</th><th>Clave</th><th>Acciones</th></tr></thead>
+      <tbody id="cBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CANALES -->
+<section id="tab-channels">
+  <div id="chChatView" class="chat" hidden>
+    <div class="pane">
+      <div class="pane-h" id="chHead"></div>
+      <div class="msgs" id="chMsgs"></div>
+      <div class="composer">
+        <textarea id="chInput" placeholder="Escribe en el canal… (Enter para enviar, Shift+Enter salto de línea)" disabled></textarea>
+        <span class="cnt" id="chCnt"></span>
+        <button class="pri sendbtn" id="chSend" disabled title="Enviar" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21.85 12 3.4 3.6 3.39 10.2 16.5 12 3.39 13.8z"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div id="chListView"><h3 style="margin:0 0 10px">Todos los canales</h3><div class="tiles" id="allChannels"></div></div>
+</section>
+
+<dialog id="chDlg">
+  <h2 id="chDlgTitle">Añadir canal</h2>
+  <div class="grid">
+    <div class="fields">
+      <div class="field sm"><label>Ranura</label><select id="chIdx"></select></div>
+      <div class="field w3"><label>Nombre</label><input id="chName" maxlength="31" placeholder="#madrid, Familia…"></div>
+    </div>
+    <div><label>Clave secreta (32 caracteres hex)</label>
+      <input id="chKey" class="mono" maxlength="32" placeholder="vacío = se deriva de #nombre o se genera aleatoria"></div>
+    <div class="row"><button class="sm" id="chPublic">Usar «Public»</button><button class="sm" id="chRandom">🎲 Clave aleatoria</button></div>
+    <p class="muted" style="margin:0;font-size:12px">Nombre con <b>#</b> (p. ej. <span class="mono">#madrid</span>): canal hashtag público; su clave sale del propio nombre y cualquiera que lo escriba entra. Para un canal privado, usa una clave aleatoria y compártela solo con quien quieras.</p>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="danger" id="chDelete" style="margin-right:auto">🗑 Borrar canal</button><button id="chCancel">Cancelar</button><button class="pri" id="chSave">Guardar canal</button></div>
+</dialog>
+
+<!-- CONFIGURACIÓN -->
+<section id="tab-settings">
+  <div class="card settings">
+    <div class="setrow">
+      <div class="sethead"><h4>Nombre</h4><p>Cómo te ven los demás. Tras cambiarlo, envía un anuncio.</p></div>
+      <div class="fields">
+        <div class="field w3"><label>Nombre del nodo</label><input id="sName" maxlength="31"></div>
+        <button class="pri" id="sNameSave">Guardar</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="sethead"><h4>Posición</h4><p>Se incluye en tus anuncios solo si activas «Compartir posición».</p></div>
+      <div class="fields">
+        <div class="field"><label>Latitud</label><input id="sLat" type="number" step="0.000001"></div>
+        <div class="field"><label>Longitud</label><input id="sLon" type="number" step="0.000001"></div>
+        <button id="sLocGeo">📍 Mi ubicación</button>
+        <button id="sLocClear">Borrar</button>
+        <button class="pri" id="sLocSave">Guardar</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="sethead"><h4>Radio LoRa</h4><p>Todos los nodos de tu malla deben usar los mismos valores. Confírmalos con tu comunidad local.</p></div>
+      <div class="fields">
+        <div class="field w3"><label>Preajuste</label>
+          <select id="sPreset">
+            <option value="">— Personalizado —</option>
+            <option value="869.618,62.5,8,8">EU/UK (narrow) · 869.618 · BW 62.5 · SF8 · CR8</option>
+            <option value="869.525,250,11,5">EU/UK (antiguo) · 869.525 · BW 250 · SF11 · CR5</option>
+            <option value="910.525,62.5,7,5">EE. UU./Canadá · 910.525 · BW 62.5 · SF7 · CR5</option>
+            <option value="915.8,250,10,5">Australia · 915.800 · BW 250 · SF10 · CR5</option>
+            <option value="917.375,250,11,5">Nueva Zelanda · 917.375 · BW 250 · SF11 · CR5</option>
+          </select></div>
+        <div class="field sm"><label>Frecuencia (MHz)</label><input id="sFreq" type="number" step="0.001"></div>
+        <div class="field sm"><label>BW (kHz)</label>
+          <select id="sBw"><option>7.8</option><option>10.4</option><option>15.6</option><option>20.8</option><option>31.25</option><option>41.7</option><option>62.5</option><option>125</option><option>250</option><option>500</option></select></div>
+        <div class="field xs"><label>SF</label><select id="sSf"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+        <div class="field xs"><label>CR</label><select id="sCr"><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+        <button class="pri" id="sRadioSave">Guardar</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="sethead"><h4>Potencia de transmisión</h4><p>Más potencia = más alcance y más consumo. <span id="sTxMax"></span></p></div>
+      <div class="fields">
+        <div class="field sm"><label>dBm</label><input id="sTx" type="number" min="1" max="30"></div>
+        <button class="pri" id="sTxSave">Guardar</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="sethead"><h4>Comportamiento y telemetría</h4><p>Con «añadir manualmente», los anuncios nuevos quedan pendientes en Contactos en vez de ocupar espacio en el nodo.</p></div>
+      <div class="fields">
+        <div class="field"><label>Añadir contactos</label><select id="sManual"><option value="0">Automático</option><option value="1">Manual</option></select></div>
+        <div class="field"><label>Compartir posición</label><select id="sLocPol"><option value="0">No</option><option value="1">Sí</option></select></div>
+        <div class="field"><label>ACKs múltiples</label><select id="sMulti"><option value="0">No</option><option value="1">Sí</option></select></div>
+        <div class="field"><label>Telemetría básica</label><select id="sTelBase"></select></div>
+        <div class="field"><label>Telemetría posición</label><select id="sTelLoc"></select></div>
+        <div class="field"><label>Telemetría entorno</label><select id="sTelEnv"></select></div>
+        <button class="pri" id="sOtherSave">Guardar</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="sethead"><h4>PIN Bluetooth</h4><p>6 dígitos. Se aplica tras reiniciar; tendrás que volver a emparejar.</p></div>
+      <div class="fields">
+        <div class="field sm"><label>PIN</label><input id="sPin" type="number" min="100000" max="999999"></div>
+        <button class="pri" id="sPinSave">Guardar</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="sethead"><h4>Mi tarjeta de contacto</h4><p>Compártela para que otros te añadan sin esperar un anuncio.</p></div>
+      <div class="fields">
+        <button id="sExport">📤 Exportar mi tarjeta</button>
+        <div class="field w4"><textarea id="sCard" class="mono" rows="2" readonly hidden></textarea></div>
+      </div>
+    </div>
+    <div class="setrow">
+      <div class="sethead"><h4>Mantenimiento</h4><p>Hora del nodo y reinicio.</p></div>
+      <div class="fields">
+        <button id="sTimeGet">🕒 Ver hora del nodo</button>
+        <button class="danger" id="sReboot">⟳ Reiniciar nodo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REPETIDORES -->
+<section id="tab-admin">
+  <div class="card" style="margin-bottom:12px">
+    <div class="fields">
+      <div class="field w3" style="position:relative"><label>Repetidor o sala <span class="muted" id="aCount"></span></label>
+        <div class="inl"><input id="aSearch" placeholder="🔎 Buscar por nombre o clave…" autocomplete="off"><button class="sm" id="aFav" title="Marcar como favorito">☆</button></div>
+        <div id="aResults" class="combo" hidden></div>
+        <select id="aNode" hidden></select></div>
+      <div class="field w2"><label>Contraseña</label><input id="aPw" type="password" autocomplete="off" placeholder="admin o invitado"></div>
+      <label class="row chk"><input type="checkbox" id="aRemember"> Recordar en este navegador</label>
+      <button class="pri" id="aLogin">🔑 Iniciar sesión</button>
+      <button id="aStatusBtn">📈 Estado</button>
+      <button id="aReadAll">📥 Leer configuración</button>
+      <span id="aState" class="pill">sin sesión</span>
+    </div>
+    <div class="row" id="aFavs" style="gap:6px;margin-top:10px" hidden></div>
+  </div>
+  <div class="admin-grid">
+    <div class="card settings" id="aConfig"></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>Estado</h3><div id="aStatus" class="muted">Pulsa «Estado» para pedir las estadísticas.</div></div>
+      <div class="card">
+        <h3>Consola remota</h3>
+        <div class="row" id="aChips" style="gap:6px;margin-bottom:8px"></div>
+        <div id="aConsole"></div>
+        <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="aCmd" class="mono" placeholder="comando CLI, p. ej. get radio"><button id="aCmdSend">Enviar</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTRO -->
+<section id="tab-log">
+  <div class="row" style="margin-bottom:10px">
+    <label class="row" style="color:var(--text);font-size:14px;margin:0"><input type="checkbox" id="logHex" checked> Mostrar tramas en hexadecimal</label>
+    <button id="logClear">Limpiar</button>
+    <button id="logExportMsgs">💾 Exportar mensajes (JSON)</button>
+  </div>
+  <div class="card"><div id="log"></div></div>
+</section>
+</main>
+</div>
+
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button id="dlgClose">Cerrar</button></div></dialog>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Protocolo companion de MeshCore
+   USB:  app→radio '<' len(u16 LE) payload · radio→app '>' len(u16 LE) payload
+   BLE:  Nordic UART Service, una trama por escritura/notificación
+   ===================================================================== */
+const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // app → radio
+const NUS_TX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // radio → app
+
+const CMD = {APP_START:1, SEND_TXT:2, SEND_CHAN_TXT:3, GET_CONTACTS:4, GET_TIME:5, SET_TIME:6, SEND_ADVERT:7,
+  SET_NAME:8, ADD_UPDATE_CONTACT:9, SYNC_NEXT:10, SET_RADIO:11, SET_TX_POWER:12, RESET_PATH:13, SET_LATLON:14,
+  REMOVE_CONTACT:15, SHARE_CONTACT:16, EXPORT_CONTACT:17, IMPORT_CONTACT:18, REBOOT:19, GET_BATT:20,
+  DEVICE_QUERY:22, SEND_LOGIN:26, SEND_STATUS_REQ:27, GET_CHANNEL:31, SET_CHANNEL:32, SET_PIN:37, SET_OTHER:38};
+const RESP = {OK:0, ERR:1, CONTACTS_START:2, CONTACT:3, END_CONTACTS:4, SELF_INFO:5, SENT:6, CONTACT_MSG:7,
+  CHANNEL_MSG:8, CURR_TIME:9, NO_MORE_MSGS:10, EXPORT_CONTACT:11, BATT:12, DEVICE_INFO:13, DISABLED:15,
+  CONTACT_MSG_V3:16, CHANNEL_MSG_V3:17, CHANNEL_INFO:18};
+const PUSH = {ADVERT:0x80, PATH_UPDATED:0x81, SEND_CONFIRMED:0x82, MSG_WAITING:0x83, RAW_DATA:0x84,
+  LOGIN_OK:0x85, LOGIN_FAIL:0x86, STATUS:0x87, LOG_RX:0x88, TRACE:0x89, NEW_ADVERT:0x8A, TELEMETRY:0x8B};
+const ERRS = {1:'comando no soportado',2:'no encontrado',3:'tabla llena',4:'estado no válido',5:'error de almacenamiento',6:'argumento no válido'};
+const CODE_NAMES = {};
+for (const [k,v] of Object.entries(RESP)) CODE_NAMES['r'+v] = k;
+for (const [k,v] of Object.entries(PUSH)) CODE_NAMES['r'+v] = 'PUSH_'+k;
+for (const [k,v] of Object.entries(CMD)) CODE_NAMES['t'+v] = k;
+const TYPE_ICON = {1:'💬',2:'📶',3:'🏠',4:'🌡️'};
+const TYPE_NAME = {1:'Chat',2:'Repetidor',3:'Sala',4:'Sensor'};
+const PUBLIC_KEY_HEX = '8b3387e9c5cdea6ac9e5edbaa115cd72';
+const MAX_TEXT = 150;
+
+const enc = new TextEncoder(), dec = new TextDecoder();
+const $ = id => document.getElementById(id);
+const hex = b => Array.from(b, x => x.toString(16).padStart(2,'0')).join('');
+const unhex = s => { s = s.replace(/^meshcore:\/\/[a-z]*\/?/i,'').replace(/[^0-9a-f]/gi,''); if (s.length % 2) throw new Error('Hex con longitud impar'); return Uint8Array.from(s.match(/../g) || [], h => parseInt(h,16)); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => Math.floor(Date.now()/1000);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+class W { // escritor de bytes (little endian)
+  constructor(){ this.a = []; }
+  u8(v){ this.a.push(v & 255); return this; }
+  u16(v){ this.u8(v); this.u8(v >> 8); return this; }
+  u32(v){ v = v >>> 0; for (let i=0;i<4;i++) this.u8(v >>> (8*i)); return this; }
+  i32(v){ return this.u32(v | 0); }
+  bytes(b){ for (const x of b) this.a.push(x); return this; }
+  str(s){ return this.bytes(enc.encode(s)); }
+  fixed(s, n){ const b = new Uint8Array(n); b.set(enc.encode(s).slice(0, n-1)); return this.bytes(b); }
+  out(){ return Uint8Array.from(this.a); }
+}
+class R { // lector de bytes
+  constructor(b, o=0){ this.b = b; this.o = o; this.dv = new DataView(b.buffer, b.byteOffset, b.byteLength); }
+  left(){ return this.b.length - this.o; }
+  u8(){ return this.b[this.o++]; }
+  i8(){ const v = this.dv.getInt8(this.o); this.o += 1; return v; }
+  u16(){ const v = this.dv.getUint16(this.o, true); this.o += 2; return v; }
+  i16(){ const v = this.dv.getInt16(this.o, true); this.o += 2; return v; }
+  u32(){ const v = this.dv.getUint32(this.o, true); this.o += 4; return v; }
+  i32(){ const v = this.dv.getInt32(this.o, true); this.o += 4; return v; }
+  bytes(n){ const r = this.b.slice(this.o, this.o+n); this.o += n; return r; }
+  cstr(n){ const r = this.bytes(n); const z = r.indexOf(0); return dec.decode(z < 0 ? r : r.slice(0, z)); }
+  rest(){ return this.bytes(this.left()); }
+  restStr(){ return this.cstr(this.left()); }
+}
+
+/* ---------------------------- Transportes ---------------------------- */
+class SerialTransport {
+  get label(){ return 'USB'; }
+  async connect(){
+    this.port = await navigator.serial.requestPort();
+    await this.port.open({ baudRate: 115200 });
+    this.writer = this.port.writable.getWriter();
+    this.loop = this.readLoop();
+  }
+  async readLoop(){
+    this.reader = this.port.readable.getReader();
+    let buf = new Uint8Array(0);
+    try {
+      for (;;) {
+        const { value, done } = await this.reader.read();
+        if (done) break;
+        const nb = new Uint8Array(buf.length + value.length); nb.set(buf); nb.set(value, buf.length); buf = nb;
+        buf = this.parse(buf);
+      }
+    } catch (e) { /* desconectado */ }
+    finally { try { this.reader.releaseLock(); } catch {} if (!this.closing) this.onClose?.(); }
+  }
+  parse(buf){
+    while (buf.length >= 3) {
+      const i = buf.indexOf(0x3E);
+      if (i < 0) return new Uint8Array(0);
+      if (i > 0) { buf = buf.slice(i); continue; }
+      const len = buf[1] | (buf[2] << 8);
+      if (len === 0 || len > 512) { buf = buf.slice(1); continue; }
+      if (buf.length < 3 + len) break;
+      this.onFrame(buf.slice(3, 3 + len));
+      buf = buf.slice(3 + len);
+    }
+    return buf;
+  }
+  async send(p){
+    const f = new Uint8Array(3 + p.length);
+    f[0] = 0x3C; f[1] = p.length & 255; f[2] = p.length >> 8; f.set(p, 3);
+    await this.writer.write(f);
+  }
+  async disconnect(){
+    this.closing = true;
+    try { await this.reader?.cancel(); } catch {}
+    try { await this.loop; } catch {}
+    try { this.writer.releaseLock(); } catch {}
+    try { await this.port.close(); } catch {}
+  }
+}
+
+class BleTransport {
+  get label(){ return 'Bluetooth'; }
+  async connect(){
+    this.dev = this.preset || await navigator.bluetooth.requestDevice({
+      filters: [{ services: [NUS_SERVICE] }, { namePrefix: 'MeshCore' }],
+      optionalServices: [NUS_SERVICE]
+    });
+    bleLog('Dispositivo elegido: ' + (this.dev.name || this.dev.id));
+    let lastErr;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await this.setup(attempt);
+        this.dev.addEventListener('gattserverdisconnected', () => { if (!this.closing && this.ready) this.onClose?.(); });
+        this.ready = true;
+        return;
+      } catch (e) {
+        lastErr = e;
+        bleLog('Intento ' + attempt + ' fallido en «' + this.step + '»: ' + e.name + ' · ' + e.message);
+        try { this.dev.gatt.disconnect(); } catch {}
+        await sleep(1200 * attempt);
+      }
+    }
+    const err = new Error('Falló en «' + this.step + '»: ' + (lastErr?.message || lastErr));
+    err.bleStep = this.step; err.bleName = lastErr?.name;
+    throw err;
+  }
+  async setup(attempt){
+    this.step = 'conectar GATT';      setConn('busy', 'Bluetooth: conectando (intento ' + attempt + ')…'); bleLog(this.step);
+    const server = await withTimeout(this.dev.gatt.connect(), 15000, 'el nodo no acepta la conexión');
+    await sleep(300); // algunos sistemas necesitan un respiro antes de descubrir servicios
+    this.step = 'buscar servicio UART'; bleLog(this.step);
+    const svc = await withTimeout(server.getPrimaryService(NUS_SERVICE), 10000, 'no se encuentra el servicio');
+    this.step = 'leer características'; bleLog(this.step);
+    this.rx = await svc.getCharacteristic(NUS_RX);
+    this.tx = await svc.getCharacteristic(NUS_TX);
+    if (!this.listening) {
+      this.tx.addEventListener('characteristicvaluechanged', e => {
+        const v = e.target.value;
+        this.onFrame(new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength)));
+      });
+      this.listening = true;
+    }
+    this.step = 'activar notificaciones (aquí se pide el PIN)'; setConn('busy', 'Bluetooth: si aparece, introduce el PIN del nodo…'); bleLog(this.step);
+    await withTimeout(this.tx.startNotifications(), 60000, 'no se completó el emparejamiento');
+    bleLog('Canal Bluetooth listo');
+  }
+  async send(p){
+    if (this.rx.writeValueWithResponse) await this.rx.writeValueWithResponse(p);
+    else await this.rx.writeValue(p);
+  }
+  async disconnect(){ this.closing = true; try { this.dev?.gatt?.disconnect(); } catch {} }
+}
+
+function withTimeout(p, ms, msg){
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('Tiempo agotado: ' + msg)), ms))]);
+}
+function bleLog(text){
+  logLines.push({ dir: 'push', t: new Date(), name: '[BLE] ' + text, hex: '' });
+  if (logLines.length > 400) logLines.shift();
+  if (isTab('log')) renderLog();
+}
+function bleHelp(e){
+  const step = e.bleStep || '';
+  let tip;
+  if (step.startsWith('conectar')) tip = '<li>Cierra la app MeshCore del móvil o apaga su Bluetooth: el nodo solo acepta <b>una</b> conexión a la vez.</li><li>Si el nodo se ha reflasheado o reseteado, el emparejamiento antiguo ya no vale: <b>quítalo en los ajustes Bluetooth del sistema</b> y vuelve a conectar desde aquí.</li><li>Acerca el nodo y reinícialo.</li>';
+  else if (step.startsWith('buscar')) tip = '<li>Quita el dispositivo en los ajustes Bluetooth del sistema (el sistema puede tener en caché servicios antiguos) y vuelve a intentarlo.</li><li>Comprueba que el firmware es <b>Companion BLE</b> (no repetidor ni room server).</li>';
+  else tip = '<li>El emparejamiento guardado no coincide con el del nodo. <b>Olvida/quita el dispositivo</b> en los ajustes Bluetooth del sistema y conecta de nuevo desde esta web; el sistema pedirá el PIN.</li><li>El PIN suele ser <span class="mono">123456</span> o el que se muestra en la pantalla del nodo.</li>';
+  openDlg('<h2>No se pudo conectar por Bluetooth</h2><p class="mono">' + esc(e.message) + '</p><p>Prueba esto:</p><ul>' + tip +
+    '</ul><p class="muted">En la pestaña Registro tienes el detalle de cada intento. En Linux, si persiste: <span class="mono">bluetoothctl remove &lt;MAC&gt;</span>.</p>');
+}
+
+/* ------------------------- Cola de peticiones ------------------------- */
+const SKIP = Symbol('skip'), MORE = Symbol('more');
+let transport = null, inflight = null;
+const queue = [];
+
+function request(payload, accept, timeout = 6000){
+  return new Promise((res, rej) => {
+    if (!transport) return rej(new Error('No hay conexión'));
+    queue.push({ payload, accept, timeout, res, rej });
+    pump();
+  });
+}
+async function pump(){
+  if (inflight || !queue.length || !transport) return;
+  const it = inflight = queue.shift();
+  it.timer = setTimeout(() => finish(it, null, new Error('Sin respuesta del nodo')), it.timeout);
+  try { logFrame('tx', it.payload); await transport.send(it.payload); }
+  catch (e) { finish(it, null, e); }
+}
+function finish(it, val, err){
+  if (inflight !== it) return;
+  clearTimeout(it.timer); inflight = null;
+  err ? it.rej(err) : it.res(val);
+  setTimeout(pump, 0);
+}
+function errFrom(f){ return new Error(f[0] === RESP.DISABLED ? 'Función desactivada en el nodo' : 'El nodo respondió error: ' + (ERRS[f[1]] || ('código ' + (f[1] ?? '?')))); }
+function simple(payload, codes, timeout){
+  return request(payload, f => {
+    if (f[0] === RESP.ERR || f[0] === RESP.DISABLED) throw errFrom(f);
+    return codes.includes(f[0]) ? f : SKIP;
+  }, timeout);
+}
+function rejectAll(msg){
+  if (inflight) { const it = inflight; clearTimeout(it.timer); inflight = null; it.rej(new Error(msg)); }
+  while (queue.length) queue.shift().rej(new Error(msg));
+}
+
+function onFrame(f){
+  if (!f.length) return;
+  if (f[0] >= 0x80) { logFrame('push', f); handlePush(f); return; }
+  logFrame('rx', f);
+  if (inflight) {
+    const it = inflight;
+    try {
+      const r = it.accept(f);
+      if (r === SKIP) { /* no es para esta petición */ }
+      else if (r === MORE) { clearTimeout(it.timer); it.timer = setTimeout(() => finish(it, null, new Error('Sin respuesta del nodo')), it.timeout); return; }
+      else { finish(it, r); return; }
+    } catch (e) { finish(it, null, e); return; }
+  }
+}
+
+/* ------------------------------ Estado ------------------------------ */
+const S = {
+  self: null, dev: null, batt: null, contacts: new Map(), channels: [], pending: new Map(),
+  convs: {}, unread: {}, active: null, chView: null, ackMap: new Map(), storeKey: null, syncing: false, resync: false
+};
+
+let session = 0; // cambia con cada conexión/desconexión; las cargas de una sesión vieja se descartan
+
+function freshState(){
+  return { self: null, dev: null, batt: null, contacts: new Map(), channels: [], pending: new Map(),
+           convs: {}, unread: {}, active: null, chView: null, ackMap: new Map(), storeKey: null, syncing: false, resync: false };
+}
+function resetState(){
+  flushStore();                                   // guarda el historial del nodo anterior antes de soltarlo
+  clearTimeout(contactsReloadTimer);
+  Object.assign(S, freshState());
+  mapAutoFit = true; mapLastCount = -1; if (mapLayer) mapLayer.clearLayers();
+  rejectWaiters('Desconectado'); resetAdmin();
+  // limpiar formularios y vistas para que no quede nada del nodo anterior
+  ['sName','sLat','sLon','sFreq','sTx','sPin','chName','chKey','msgInput'].forEach(id => $(id).value = '');
+  $('sCard').hidden = true; $('sCard').value = ''; $('sTxMax').textContent = ''; $('sPreset').value = '';
+  ['dName','dBatt','dContacts','dStorage'].forEach(id => $(id).textContent = '—');
+  $('dDevice').innerHTML = ''; $('dRadio').innerHTML = ''; $('dPub').textContent = ''; $('contactCount').textContent = '';
+  $('paneHead').innerHTML = '<span class="muted">Selecciona una conversación</span>';
+  $('msgs').dataset.key = '';
+  $('chInput').value = ''; showChannelList();
+  renderContacts(); renderChannels(); renderConvs(); renderMsgs(); renderPending(); updateCnt();
+}
+
+/* --------------------------- Conexión / init --------------------------- */
+async function connect(kind, preset){
+  if (transport) return;
+  const t = kind === 'ble' ? new BleTransport() : new SerialTransport();
+  if (preset) t.preset = preset;
+  // Solo se procesan tramas y eventos del transporte activo: nada de restos de una conexión anterior
+  t.onFrame = f => { if (transport === t) onFrame(f); };
+  t.onClose = () => { if (transport === t) onDisconnected('El nodo se ha desconectado'); };
+  resetState();
+  connKind = kind;
+  setConn('busy', 'Conectando por ' + t.label + '…');
+  try {
+    await t.connect();
+    transport = t;
+    session++;
+    await initDevice();
+    setConn('on', 'Conectado por ' + t.label + ' · ' + (S.self?.name || ''));
+    $('btnDisc').disabled = false; $(kind === 'ble' ? 'btnSerial' : 'btnBle').disabled = true;
+    startTimers();
+    showTab('home');
+  } catch (e) {
+    console.error(e);
+    if (e.name === 'NotFoundError') { /* el usuario cerró el selector */ }
+    else if (kind === 'ble') bleHelp(e);
+    else toast('No se pudo conectar: ' + e.message, 'err');
+    try { await t.disconnect(); } catch {}
+    transport = null; session++; rejectAll('Conexión cancelada');
+    resetState(); setEnabled(false);
+    connKind = null; setConn('', 'Sin conexión');
+  }
+}
+// Si Chrome permite ver los nodos autorizados antes (getDevices), se muestra una lista propia:
+// tocar el nodo conecta directamente, sin la ventana de búsqueda de Chrome.
+async function pickBle(){
+  let devs = [];
+  try { if (navigator.bluetooth.getDevices) devs = await navigator.bluetooth.getDevices(); } catch {}
+  if (!devs.length) return connect('ble');
+  openDlg('<h2>Conectar por Bluetooth</h2><div id="bleList">' +
+    devs.map((d, i) => '<button class="tile blepick" data-i="' + i + '"><span>ᛒ ' + esc(d.name || 'Nodo sin nombre') + '</span></button>').join('') +
+    '</div><button id="bleSearch" style="margin-top:12px;width:100%">🔎 Buscar otro nodo</button>');
+  $('bleList').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { $('dlg').close(); connect('ble', devs[+b.dataset.i]); } };
+  $('bleSearch').onclick = () => { $('dlg').close(); connect('ble'); };
+}
+async function disconnect(){
+  const t = transport; if (!t) return;
+  transport = null; stopTimers(); rejectAll('Desconectado');
+  await t.disconnect();
+  onDisconnected();
+}
+function onDisconnected(msg){
+  transport = null; session++; stopTimers(); rejectAll('Desconectado');
+  resetState();
+  setConn('', 'Sin conexión');
+  connKind = null; setConn('', 'Sin conexión');
+  $('btnDisc').disabled = true; $('btnSerial').disabled = !('serial' in navigator); $('btnBle').disabled = !('bluetooth' in navigator);
+  showTab('dash');
+  setEnabled(false);
+  if (msg) toast(msg, 'warn');
+}
+
+async function initDevice(){
+  // 1) Versión y capacidades (pedimos protocolo v3 para recibir SNR en los mensajes)
+  try {
+    const f = await simple(new W().u8(CMD.DEVICE_QUERY).u8(3).out(), [RESP.DEVICE_INFO], 30000);
+    S.dev = parseDeviceInfo(f);
+  } catch (e) { S.dev = { fw: '?', maxChannels: 8 }; }
+  // 2) App start → SELF_INFO
+  let si;
+  try { si = await simple(new W().u8(CMD.APP_START).bytes(new Uint8Array(7)).str('MeshCore Web Local').out(), [RESP.SELF_INFO], 15000); }
+  catch (e) { const err = new Error('El nodo no responde a los comandos (' + e.message + ')'); err.bleStep = 'emparejamiento / comandos'; throw err; }
+  S.self = parseSelfInfo(si);
+  loadStore();
+  // 3) Hora
+  await setTime().catch(() => {});
+  // 4) Datos
+  await loadContacts().catch(e => toast('Contactos: ' + e.message, 'err'));
+  await loadChannels().catch(e => toast('Canales: ' + e.message, 'err'));
+  await refreshBatt().catch(() => {});
+  setEnabled(true);
+  renderAll();
+  await syncMessages();
+}
+
+function parseDeviceInfo(f){
+  const r = new R(f, 1); const d = { fw: r.u8(), maxChannels: 8 };
+  if (d.fw >= 3 && r.left() >= 6) {
+    d.maxContacts = r.u8() * 2; d.maxChannels = r.u8(); d.pin = r.u32();
+    if (r.left() >= 12) d.build = r.cstr(12);
+    if (r.left() >= 40) d.model = r.cstr(40);
+    if (r.left() >= 20) d.version = r.cstr(20);
+  }
+  return d;
+}
+function parseSelfInfo(f){
+  const r = new R(f, 1);
+  const s = { type: r.u8(), tx: r.u8(), maxTx: r.u8(), pub: r.bytes(32) };
+  s.lat = r.i32() / 1e6; s.lon = r.i32() / 1e6;
+  s.multiAcks = r.u8(); s.locPolicy = r.u8(); const tel = r.u8(); s.manualAdd = r.u8();
+  s.telBase = tel & 3; s.telLoc = (tel >> 2) & 3; s.telEnv = (tel >> 4) & 3;
+  s.freq = r.u32() / 1000; s.bw = r.u32() / 1000; s.sf = r.u8(); s.cr = r.u8();
+  s.name = r.restStr(); s.pubHex = hex(s.pub);
+  return s;
+}
+function parseContact(f, off = 1){
+  const r = new R(f, off);
+  const c = { pub: r.bytes(32), type: r.u8(), flags: r.u8(), pathLen: r.u8(), path: r.bytes(64), name: r.cstr(32),
+              lastAdvert: r.u32(), lat: r.i32() / 1e6, lon: r.i32() / 1e6 };
+  c.lastmod = r.left() >= 4 ? r.u32() : 0;
+  c.pubHex = hex(c.pub); c.prefix = c.pubHex.slice(0, 12);
+  return c;
+}
+
+async function setTime(){ await simple(new W().u8(CMD.SET_TIME).u32(now()).out(), [RESP.OK]); }
+async function refreshSelf(){
+  const si = await simple(new W().u8(CMD.APP_START).bytes(new Uint8Array(7)).str('MeshCore Web Local').out(), [RESP.SELF_INFO]);
+  S.self = parseSelfInfo(si); renderDash(); fillSettings();
+}
+async function loadContacts(){
+  const sess = session;
+  let list = [], expected = null, lastErr = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const got = []; let exp = null, bad = 0;
+    try {
+      await request(new W().u8(CMD.GET_CONTACTS).out(), f => {
+        if (f[0] === RESP.CONTACTS_START) { if (f.length >= 5) exp = new R(f, 1).u32(); return MORE; }
+        if (f[0] === RESP.CONTACT) {
+          // un paquete cortado (p. ej. justo al conectar por Bluetooth) se descarta sin abortar la carga
+          try { if (f.length < 148) throw 0; got.push(parseContact(f)); } catch { bad++; }
+          return MORE;
+        }
+        if (f[0] === RESP.END_CONTACTS) return true;
+        if (f[0] === RESP.ERR) throw errFrom(f);
+        return SKIP;
+      }, 15000);
+      lastErr = null;
+    } catch (e) { lastErr = e; }
+    if (sess !== session) return;
+    if (got.length >= list.length) { list = got; expected = exp; }
+    const complete = !lastErr && !bad && (exp == null || got.length >= exp);
+    if (complete || !transport) break;
+    if (attempt < 3) { bleLog('Contactos incompletos (' + got.length + (exp != null ? '/' + exp : '') + ', ' + bad + ' defectuosos); reintentando…'); await sleep(1500 * attempt); }
+  }
+  if (sess !== session) return;
+  if (!list.length && lastErr) throw lastErr;
+  if (expected != null && list.length < expected) toast('Se cargaron ' + list.length + ' de ' + expected + ' contactos. Pulsa «Recargar» para intentarlo de nuevo.', 'warn');
+  S.contacts = new Map(list.map(c => [c.pubHex, c]));
+  await purgeBlocked();
+  renderAdminSelect();
+  if (isTab('map')) renderMap(false);
+  renderContacts(); renderConvs(); renderDash();
+}
+async function loadChannels(){
+  const sess = session;
+  const chs = [];
+  const max = Math.min(S.dev?.maxChannels || 8, 64);
+  for (let i = 0; i < max; i++) {
+    let ch = null, notFound = false;
+    for (let attempt = 0; attempt < 3 && !ch && !notFound; attempt++) {
+      try {
+        // Solo aceptamos la respuesta de ESTA ranura (descarta respuestas tardías de otra)
+        const f = await request(new W().u8(CMD.GET_CHANNEL).u8(i).out(), f => {
+          if (f[0] === RESP.ERR) { notFound = true; return null; }
+          return (f[0] === RESP.CHANNEL_INFO && f[1] === i) ? f : SKIP;
+        }, 6000);
+        if (f) {
+          const r = new R(f, 1); const idx = r.u8(); const name = r.cstr(32); const secret = r.bytes(16);
+          ch = { idx, name, secret, keyHex: hex(secret), empty: !name && secret.every(x => x === 0) };
+        }
+      } catch (e) {
+        if (sess !== session || !transport) return; // nos desconectamos a mitad
+        await sleep(300);
+      }
+    }
+    if (sess !== session) return;
+    if (notFound) break;                       // el nodo no tiene más ranuras
+    chs.push(ch || { idx: i, name: '', secret: new Uint8Array(16), keyHex: '', empty: true, failed: true });
+  }
+  for (const c of chs) if (!c.empty) { try { c.hash = (await sha256(c.secret))[0]; } catch {} }
+  if (sess !== session) return;
+  S.channels = chs; renderChannels(); renderConvs(); renderChanChat();
+  const failed = chs.filter(c => c.failed).length;
+  if (failed) toast('No se pudieron leer ' + failed + ' ranuras de canal. Pulsa «Recargar» en Canales.', 'warn');
+}
+async function refreshBatt(){
+  const f = await simple(new W().u8(CMD.GET_BATT).out(), [RESP.BATT]);
+  const r = new R(f, 1); S.batt = { mv: r.u16() };
+  if (r.left() >= 8) { S.batt.used = r.u32(); S.batt.total = r.u32(); }
+  renderDash();
+}
+
+/* ------------------------------ Mensajes ------------------------------ */
+async function syncMessages(){
+  if (!transport) return;
+  if (S.syncing) { S.resync = true; return; }
+  S.syncing = true;
+  try {
+    do {
+      S.resync = false;
+      for (let n = 0; n < 200; n++) {
+        const f = await request(new W().u8(CMD.SYNC_NEXT).out(), f => {
+          if ([RESP.CONTACT_MSG, RESP.CHANNEL_MSG, RESP.CONTACT_MSG_V3, RESP.CHANNEL_MSG_V3, RESP.NO_MORE_MSGS].includes(f[0])) return f;
+          if (f[0] === RESP.ERR) throw errFrom(f);
+          return SKIP;
+        });
+        if (f[0] === RESP.NO_MORE_MSGS) break;
+        handleIncoming(f);
+      }
+    } while (S.resync);
+  } catch (e) { console.warn('sync', e); }
+  finally { S.syncing = false; }
+}
+function handleIncoming(f){
+  const code = f[0]; const r = new R(f, 1);
+  let snr = null;
+  if (code === RESP.CONTACT_MSG_V3 || code === RESP.CHANNEL_MSG_V3) { snr = r.i8() / 4; r.bytes(2); }
+  if (code === RESP.CONTACT_MSG || code === RESP.CONTACT_MSG_V3) {
+    const prefix = hex(r.bytes(6)); const path = r.u8(); const tt = r.u8(); const ts = r.u32();
+    let author = null; if (tt === 2 && r.left() >= 4) author = hex(r.bytes(4));
+    const text = r.restStr();
+    if (blockedByPrefix(prefix) || (author && blockedByPrefix(author))) { blockedDropped++; return; }
+    if (tt === 1) { // respuesta de la consola remota (CLI) de un repetidor/sala
+      if (!resolveWaiter('cli', { prefix, text })) { const rc = findByPrefix(prefix); consoleAdd('i', text, rc ? rc.name : prefix); }
+      return;
+    }
+    const c = findByPrefix(prefix);
+    const key = 'c:' + (c ? c.pubHex : prefix);
+    let sender = null;
+    if (author) { const a = findByPrefix(author); sender = a ? a.name : author; }
+    const msg = { dir: 'in', text, ts, snr, path, tt, sender };
+    if (addMsg(key, msg)) attachHeard(msg, key, 'd' + prefix.slice(0, 2));
+    notify((c ? c.name : prefix) , text);
+  } else {
+    const ch = r.u8(); const path = r.u8(); const tt = r.u8(); const ts = r.u32();
+    const raw = r.restStr();
+    let sender = null, text = raw; const m = raw.match(/^([^:]{1,32}):\s?([\s\S]*)$/);
+    if (m) { sender = m[1]; text = m[2]; }
+    if (isBlockedName(sender)) { blockedDropped++; return; }
+    const msg = { dir: 'in', text, ts, snr, path, tt, sender };
+    if (addMsg('ch:' + ch, msg)) {
+      const chi = S.channels.find(x => x.idx === ch);
+      if (chi && chi.hash != null) attachHeard(msg, 'ch:' + ch, 'g' + chi.hash.toString(16).padStart(2, '0'));
+      if (!isChMuted(ch)) beep();
+    }
+    notify((channelName(ch)) + (sender ? ' · ' + sender : ''), text);
+  }
+}
+/* ---- Repetidores por los que pasó cada mensaje ----
+   El nodo envía una copia en bruto de cada paquete que oye (LOG_RX): [0x88, SNR×4, RSSI, paquete…].
+   Paquete: cabecera (ruta bits 0-1, tipo bits 2-5) [+4 bytes si ruta con transporte] · longitud de ruta · ruta · carga.
+   Todas las copias de un mismo mensaje comparten la carga; solo cambia la ruta. */
+const pendingEcho = [];   // mensajes de canal recién enviados esperando su eco
+// Texto cifrado = [hora 4][tipo 1]["nombre: texto"] rellenado a bloques de 16; carga = hash canal 1 + MAC 2 + cifrado
+function watchEcho(m, key, idx, text){
+  const ch = S.channels.find(x => x.idx === idx); if (!ch || ch.hash == null || !S.self) return;
+  const plain = 5 + enc.encode(S.self.name + ': ' + text).length;
+  pendingEcho.push({ m, key, chKey: 'g' + ch.hash.toString(16).padStart(2, '0'), expLen: 3 + Math.ceil(plain / 16) * 16, t: Date.now() });
+}
+const rxLog = [];                 // copias recientes aún sin asociar
+const payloadMsg = new Map();     // carga → mensaje ya asociado (para añadir copias que lleguen después)
+function parseRawPacket(b){
+  try {
+    let i = 0; const hdr = b[i++]; const route = hdr & 3, ptype = (hdr >> 2) & 15;
+    if (route === 0 || route === 3) i += 4;
+    const pl = b[i++]; let size = (pl >> 6) + 1, count = pl & 63;
+    if (i + size * count > b.length) { size = 1; count = Math.min(pl, b.length - i); }
+    const path = []; for (let k = 0; k < count; k++) { path.push(hex(b.slice(i, i + size))); i += size; }
+    return { route, ptype, path, payload: b.slice(i) };
+  } catch { return null; }
+}
+function onRxLog(f){
+  if (f.length < 5) return;
+  const snr = new DataView(f.buffer, f.byteOffset).getInt8(1) / 4, rssi = new DataView(f.buffer, f.byteOffset).getInt8(2);
+  const p = parseRawPacket(f.slice(3)); if (!p || p.payload.length < 4) return;
+  let key = null;
+  if (p.ptype === 5) key = 'g' + hex(p.payload.slice(0, 1));          // mensaje de canal: hash del canal
+  else if (p.ptype === 2) key = 'd' + hex(p.payload.slice(1, 2));     // mensaje directo: hash del remitente
+  if (!key) return;
+  const ph = hex(p.payload), copy = { path: p.path, snr, rssi };
+  const known = payloadMsg.get(ph);
+  if (known) { addHeard(known.m, copy); saveStore(); refreshMsgViews(known.key); return; }
+  while (pendingEcho.length && Date.now() - pendingEcho[0].t > 30000) pendingEcho.shift();
+  const pe = pendingEcho.findIndex(x => x.chKey === key && p.payload.length === x.expLen);
+  if (pe >= 0) {                      // es nuestro propio mensaje reenviado por un repetidor
+    const e = pendingEcho.splice(pe, 1)[0];
+    addHeard(e.m, copy); payloadMsg.set(ph, { m: e.m, key: e.key }); saveStore(); refreshMsgViews(e.key); return;
+  }
+  rxLog.push({ t: Date.now(), key, ph, copy });
+  while (rxLog.length && Date.now() - rxLog[0].t > 90000) rxLog.shift();
+}
+function addHeard(m, copy){
+  m.heard ||= [];
+  const sig = copy.path.join('>');
+  if (!m.heard.some(h => h.path.join('>') === sig)) m.heard.push(copy);
+}
+function attachHeard(m, key, matchKey){
+  const cands = rxLog.filter(e => e.key === matchKey);
+  if (!cands.length) return;
+  const ph = cands[0].ph;                                   // la más antigua sin asociar (orden de llegada)
+  for (let i = rxLog.length - 1; i >= 0; i--) if (rxLog[i].ph === ph) { addHeard(m, rxLog[i].copy); rxLog.splice(i, 1); }
+  if (m.heard) m.heard.reverse();
+  payloadMsg.set(ph, { m, key });
+  if (payloadMsg.size > 300) payloadMsg.delete(payloadMsg.keys().next().value);
+  saveStore(); refreshMsgViews(key);
+}
+function hopName(h){
+  const all = [...S.contacts.values()].filter(c => c.pubHex.startsWith(h));
+  const rp = all.filter(c => c.type === 2 || c.type === 3);
+  const list = rp.length ? rp : all;
+  return list.length ? list.slice(0, 2).map(c => c.name).join('/') + (list.length > 2 ? '…' : '') : h.toUpperCase();
+}
+function saltos(n){ return n + (n === 1 ? ' salto' : ' saltos'); }
+function heardHtml(m){
+  if (!m.heard || !m.heard.length) return '';
+  const lines = m.heard.slice(0, 4).map(h => '<div>↳ ' + (h.path.length ? h.path.map(x => esc(hopName(x))).join(' › ') : 'directo, sin repetidores') +
+    ' <span class="muted">(' + saltos(h.path.length) + ' · SNR ' + h.snr + ')</span></div>');
+  return '<div class="heard">' + lines.join('') + (m.heard.length > 4 ? '<div class="muted">+' + (m.heard.length - 4) + ' rutas más</div>' : '') + '</div>';
+}
+
+/* ---- Sonido por canal ---- */
+const MUTE_KEY = 'mmg_ch_mute';
+let audioCtx = null, lastBeep = 0;
+function chMuteId(i){ const c = S.channels.find(x => x.idx === i); return c ? (c.keyHex || c.name) : String(i); }
+function isChMuted(i){ return !!loadJ(MUTE_KEY, {})[chMuteId(i)]; }
+function toggleChMute(i){ const m = loadJ(MUTE_KEY, {}); const id = chMuteId(i); if (m[id]) delete m[id]; else m[id] = 1; saveJ(MUTE_KEY, m); }
+function unlockAudio(){ try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch {} }
+document.addEventListener('pointerdown', unlockAudio);   // los navegadores solo permiten sonido tras un toque
+function beep(){
+  if (Date.now() - lastBeep < 1200) return; lastBeep = Date.now();
+  try {
+    unlockAudio(); const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1320, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.32);
+  } catch {}
+}
+
+/* ---- Enlaces ---- */
+function linkify(escaped){
+  return escaped.replace(/\b((?:https?:\/\/|www\.)[^\s<]+)/gi, (u) => {
+    const trail = u.match(/[).,;:!?]+$/); const url = trail ? u.slice(0, -trail[0].length) : u;
+    const href = /^www\./i.test(url) ? 'https://' + url : url;
+    return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + url + '</a>' + (trail ? trail[0] : '');
+  });
+}
+
+function findByPrefix(p){ for (const c of S.contacts.values()) if (c.pubHex.startsWith(p)) return c; return null; }
+function channelName(i){ const c = S.channels.find(x => x.idx === i); return c?.name || ('Canal ' + i); }
+
+function addMsg(key, m){
+  const arr = S.convs[key] ||= [];
+  if (m.dir === 'in' && arr.some(x => x.dir === 'in' && x.ts === m.ts && x.text === m.text)) return false;
+  m.rx = now(); arr.push(m);
+  if (arr.length > 1000) arr.splice(0, arr.length - 1000);
+  if (m.dir === 'in' && !(isViewing(key) && document.hasFocus())) S.unread[key] = (S.unread[key] || 0) + 1;
+  saveStore(); renderConvs(); refreshMsgViews(key);
+  return true;
+}
+async function sendText(){ return sendFrom(S.active, $('msgInput'), updateCnt); }
+async function sendChannelView(){ if (S.chView != null) return sendFrom('ch:' + S.chView, $('chInput'), updateChCnt); }
+function refreshMsgViews(key){ if (S.active === key) renderMsgs(); if (S.chView != null && key === 'ch:' + S.chView) renderChanChat(); }
+async function sendFrom(key, input, onCnt){
+  const text = input.value.trim();
+  if (!key || !text) return;
+  if (enc.encode(text).length > MAX_TEXT) return toast('Mensaje demasiado largo (máx. ' + MAX_TEXT + ' bytes)', 'warn');
+  input.value = ''; onCnt();
+  const ts = nextTs();
+  const m = { dir: 'out', text, ts, status: 'enviando' };
+  (S.convs[key] ||= []).push(m); refreshMsgViews(key); renderConvs();
+  try {
+    if (key.startsWith('ch:')) {
+      const idx = +key.slice(3);
+      await simple(new W().u8(CMD.SEND_CHAN_TXT).u8(0).u8(idx).u32(ts).str(text).out(), [RESP.OK, RESP.SENT]);
+      m.status = 'enviado';
+      watchEcho(m, key, idx, text);
+    } else {
+      const c = S.contacts.get(key.slice(2));
+      if (!c) throw new Error('Contacto desconocido');
+      const f = await simple(new W().u8(CMD.SEND_TXT).u8(0).u8(0).u32(ts).bytes(c.pub.slice(0, 6)).str(text).out(), [RESP.SENT]);
+      const r = new R(f, 1); m.flood = !!r.u8(); m.ack = r.u32(); const to = r.u32();
+      m.status = 'enviado'; S.ackMap.set(m.ack, m);
+      setTimeout(() => { if (m.status === 'enviado') { m.status = 'sin confirmar'; saveStore(); refreshMsgViews(key); } }, Math.max(to, 5000) + 3000);
+    }
+  } catch (e) { m.status = 'error'; toast('No se pudo enviar: ' + e.message, 'err'); }
+  saveStore(); refreshMsgViews(key);
+}
+
+/* ------------------------------ Push ------------------------------ */
+let contactsReloadTimer = null;
+function scheduleContactsReload(){ clearTimeout(contactsReloadTimer); contactsReloadTimer = setTimeout(() => loadContacts().catch(() => {}), 1500); }
+function handlePush(f){
+  const r = new R(f, 1);
+  switch (f[0]) {
+    case PUSH.MSG_WAITING: syncMessages(); break;
+    case PUSH.ADVERT: case PUSH.PATH_UPDATED: {
+      const pk = hex(f.slice(1, 33));
+      if (blocked[pk]) { blockedDropped++; if (blocked[pk].remove) simple(new W().u8(CMD.REMOVE_CONTACT).bytes(f.slice(1, 33)).out(), [RESP.OK]).catch(() => {}); break; }
+      scheduleContactsReload(); break;
+    }
+    case PUSH.SEND_CONFIRMED: {
+      const ack = r.u32(); const rtt = r.left() >= 4 ? r.u32() : null;
+      const m = S.ackMap.get(ack);
+      if (m) { m.status = 'entregado'; m.rtt = rtt; S.ackMap.delete(ack); saveStore(); renderMsgs(); }
+      break;
+    }
+    case PUSH.NEW_ADVERT: {
+      try { const c = parseContact(f, 1); if (blocked[c.pubHex]) { blockedDropped++; break; } S.pending.set(c.pubHex, c); renderPending(); toast('Nuevo anuncio de ' + (c.name || c.prefix) + ' (pendiente de añadir)'); } catch {}
+      break;
+    }
+    case PUSH.LOGIN_OK: case PUSH.LOGIN_FAIL: {
+      const d = { ok: f[0] === PUSH.LOGIN_OK, perms: f[1], prefix: hex(f.slice(2, 8)) };
+      if (!resolveWaiter('login', d)) toast(d.ok ? 'Inicio de sesión correcto ✔' : 'Inicio de sesión rechazado', d.ok ? '' : 'err');
+      break;
+    }
+    case PUSH.STATUS: {
+      const d = parseStatus(f);
+      if (!resolveWaiter('status', d)) openDlg('<h2>Estado de ' + esc(d.name) + '</h2>' + kvHtml(d.rows));
+      break;
+    }
+    case PUSH.LOG_RX: onRxLog(f); break;
+    default: break; // RAW, TRACE, TELEMETRY: solo registro
+  }
+}
+function parseStatus(f){
+  const r = new R(f, 1); r.u8(); const prefix = hex(r.bytes(6));
+  const c = findByPrefix(prefix);
+  const rows = [];
+  try {
+    const st = { batt: r.u16(), txq: r.u16(), noise: r.i16(), rssi: r.i16(), recv: r.u32(), sent: r.u32(), air: r.u32(), up: r.u32(),
+      sFlood: r.u32(), sDirect: r.u32(), rFlood: r.u32(), rDirect: r.u32(), errs: r.u16(), snr: r.i16() / 4 };
+    if (r.left() >= 4) { st.dDup = r.u16(); st.fDup = r.u16(); }
+    rows.push(['Batería', (st.batt/1000).toFixed(2) + ' V'], ['Tiempo encendido', fmtDur(st.up)], ['Tiempo en aire', fmtDur(st.air)],
+      ['Ruido de fondo', st.noise + ' dBm'], ['Último RSSI', st.rssi + ' dBm'], ['Último SNR', st.snr + ' dB'],
+      ['Recibidos', st.recv + ' (flood ' + st.rFlood + ' · directos ' + st.rDirect + ')'],
+      ['Enviados', st.sent + ' (flood ' + st.sFlood + ' · directos ' + st.sDirect + ')'],
+      ['Cola TX', st.txq], ['Errores', st.errs]);
+    if (st.dDup != null) rows.push(['Duplicados', 'directos ' + st.dDup + ' · flood ' + st.fDup]);
+  } catch { rows.push(['Datos', hex(f.slice(8))]); }
+  return { prefix, name: c?.name || prefix, rows };
+}
+function kvHtml(rows){ return '<div class="kv">' + rows.map(([k,v]) => '<div>' + esc(k) + '</div><div>' + esc(v) + '</div>').join('') + '</div>'; }
+
+/* --------------------------- Acciones contacto --------------------------- */
+async function act(fn, okMsg){
+  try { await fn(); if (okMsg) toast(okMsg); } catch (e) { toast(e.message, 'err'); }
+}
+const contactActions = {
+  chat: c => { openConv('c:' + c.pubHex); },
+  reset: c => act(async () => { await simple(new W().u8(CMD.RESET_PATH).bytes(c.pub).out(), [RESP.OK]); await loadContacts(); }, 'Ruta reiniciada: el próximo mensaje irá en flood'),
+  share: c => act(() => simple(new W().u8(CMD.SHARE_CONTACT).bytes(c.pub).out(), [RESP.OK]), 'Contacto compartido por zero-hop'),
+  export: c => act(async () => {
+    const f = await simple(new W().u8(CMD.EXPORT_CONTACT).bytes(c.pub).out(), [RESP.EXPORT_CONTACT]);
+    showCard('Tarjeta de ' + c.name, 'meshcore://' + hex(f.slice(1)));
+  }),
+  remove: c => { if (confirm('¿Eliminar a «' + c.name + '» de los contactos del nodo?')) act(() => removeContacts([c]), 'Contacto eliminado'); },
+  login: c => openAdmin(c),
+  status: c => { openAdmin(c); adminStatus(); },
+  block: c => askBlock(c),
+};
+// Borra en el nodo y quita de la lista en cuanto el nodo confirma (sin esperar a recargar todo)
+async function removeContacts(list){
+  let ok = 0, fail = 0;
+  for (const c of list) {
+    if (!transport) break;
+    try {
+      await simple(new W().u8(CMD.REMOVE_CONTACT).bytes(c.pub).out(), [RESP.OK]);
+      S.contacts.delete(c.pubHex); ok++;
+    } catch (e) {
+      if (/no encontrado/.test(e.message)) { S.contacts.delete(c.pubHex); ok++; } else fail++;
+    }
+  }
+  renderContacts(); renderConvs(); renderDash(); renderAdminSelect();
+  if (fail) throw new Error('Eliminados ' + ok + ', fallaron ' + fail);
+  return ok;
+}
+async function addPending(pubHex){
+  const c = S.pending.get(pubHex); if (!c) return;
+  await act(async () => {
+    await simple(new W().u8(CMD.ADD_UPDATE_CONTACT).bytes(c.pub).u8(c.type).u8(c.flags).u8(c.pathLen).bytes(c.path)
+      .fixed(c.name, 32).u32(c.lastAdvert).i32(Math.round(c.lat * 1e6)).i32(Math.round(c.lon * 1e6)).out(), [RESP.OK]);
+    S.pending.delete(pubHex); renderPending(); await loadContacts();
+  }, 'Contacto añadido');
+}
+
+/* --------------------------- Esperas asíncronas ---------------------------
+   Respuestas que no llegan como respuesta directa al comando, sino más tarde
+   desde la malla (login, estado, respuestas de consola remota). */
+const waiters = new Set();
+function waitFor(kind, match, ms, errMsg){
+  return new Promise((res, rej) => {
+    const w = { kind, match, res, rej };
+    w.t = setTimeout(() => { waiters.delete(w); rej(new Error(errMsg)); }, ms);
+    waiters.add(w);
+  });
+}
+function resolveWaiter(kind, data){
+  for (const w of waiters) if (w.kind === kind && w.match(data)) { clearTimeout(w.t); waiters.delete(w); w.res(data); return true; }
+  return false;
+}
+function rejectWaiters(msg){ for (const w of waiters) { clearTimeout(w.t); w.rej(new Error(msg)); } waiters.clear(); }
+
+// Los repetidores descartan mensajes cuya marca de tiempo no sea mayor que la anterior
+let lastTxTs = 0;
+function nextTs(){ lastTxTs = Math.max(now(), lastTxTs + 1); return lastTxTs; }
+
+/* ------------------------------ Bloqueo ------------------------------
+   Lista local (en este navegador, común a todos tus nodos). */
+const BLOCK_KEY = 'meshcore_web_blocked';
+let blocked = {}; try { blocked = JSON.parse(localStorage.getItem(BLOCK_KEY) || '{}'); } catch {}
+let blockedDropped = 0;
+function saveBlocked(){ try { localStorage.setItem(BLOCK_KEY, JSON.stringify(blocked)); } catch {} }
+function blockedByPrefix(p){ return Object.keys(blocked).find(k => k.startsWith(p)) || null; }
+function isBlockedName(n){ return !!n && Object.values(blocked).some(b => b.hideName && b.name === n); }
+
+function askBlock(c){
+  openDlg('<h2>Bloquear a «' + esc(c.name || c.prefix) + '»</h2>' +
+    '<p>Dejarás de ver sus mensajes directos y sus anuncios. El bloqueo se guarda en este navegador.</p>' +
+    '<label class="row chk"><input type="checkbox" id="bkRemove" checked> Eliminarlo también del nodo y volver a eliminarlo si se re-añade solo con un anuncio</label>' +
+    '<label class="row chk"><input type="checkbox" id="bkName" checked> Ocultar también sus mensajes en los canales (se identifica por el nombre «' + esc(c.name) + '»)</label>' +
+    '<p class="muted">Consejo: con «Añadir contactos: Manual» en Configuración, el nodo no guarda a nadie sin tu permiso.</p>' +
+    '<div class="row" style="justify-content:flex-end"><button class="danger" id="bkGo">🚫 Bloquear</button></div>');
+  $('bkGo').onclick = () => { const rm = $('bkRemove').checked, hn = $('bkName').checked; $('dlg').close(); blockContact(c, rm, hn); };
+}
+async function blockContact(c, remove, hideName){
+  blocked[c.pubHex] = { name: c.name, type: c.type, ts: now(), remove, hideName };
+  saveBlocked();
+  if (S.active === 'c:' + c.pubHex) S.active = null;
+  S.pending.delete(c.pubHex); renderPending();
+  if (remove && transport && S.contacts.has(c.pubHex)) {
+    try { await simple(new W().u8(CMD.REMOVE_CONTACT).bytes(c.pub).out(), [RESP.OK]); S.contacts.delete(c.pubHex); } catch (e) { toast('No se pudo eliminar del nodo: ' + e.message, 'warn'); }
+  }
+  renderContacts(); renderConvs(); renderMsgs(); renderBlocked(); renderAdminSelect(); renderDash();
+  toast('«' + (c.name || c.prefix) + '» bloqueado');
+}
+function unblock(pk){
+  const b = blocked[pk]; delete blocked[pk]; saveBlocked();
+  renderBlocked(); renderContacts(); renderConvs(); renderAdminSelect();
+  toast('«' + (b?.name || pk.slice(0, 12)) + '» desbloqueado' + (b?.remove ? '. Volverá a aparecer cuando envíe un anuncio.' : ''));
+}
+async function purgeBlocked(){
+  for (const c of [...S.contacts.values()]) {
+    if (!blocked[c.pubHex]?.remove) continue;
+    try { await simple(new W().u8(CMD.REMOVE_CONTACT).bytes(c.pub).out(), [RESP.OK]); S.contacts.delete(c.pubHex); } catch {}
+  }
+}
+function renderBlocked(){
+  const list = Object.entries(blocked);
+  $('blockedBox').hidden = !list.length;
+  $('blockedCount').textContent = '(' + list.length + ')' + (blockedDropped ? ' · ' + blockedDropped + ' paquetes ocultados en esta sesión' : '');
+  $('blockedList').innerHTML = list.map(([pk, b]) =>
+    '<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #222d35"><span>' + (TYPE_ICON[b.type] || '❔') + ' ' + esc(b.name || '(sin nombre)') +
+    ' <span class="mono muted">' + pk.slice(0, 12) + '</span> <span class="muted" style="font-size:12px">desde ' + new Date(b.ts * 1000).toLocaleDateString('es-ES') + '</span></span>' +
+    '<button class="sm" data-unblock="' + pk + '">Desbloquear</button></div>').join('');
+}
+
+/* ------------------------ Administración remota ------------------------
+   Login + petición de estado (protocolo binario) y configuración mediante
+   la consola CLI del repetidor (mensajes de texto de tipo CLI). */
+const RPW_KEY = 'meshcore_web_rpw';
+const NUM = /^-?\d+(\.\d+)?$/;
+const RPT_SCHEMA = [
+  { group: 'Identidad', desc: 'Nombre, posición e información del propietario.', items: [
+    { k: 'name', label: 'Nombre', get: 'get name', set: v => 'set name ' + v, cls: 'w3' },
+    { k: 'lat', label: 'Latitud', get: 'get lat', set: v => 'set lat ' + v, expect: NUM },
+    { k: 'lon', label: 'Longitud', get: 'get lon', set: v => 'set lon ' + v, expect: NUM },
+    { k: 'owner.info', label: 'Info del propietario (v1.12+)', get: 'get owner.info', set: v => 'set owner.info ' + v, cls: 'w3' },
+  ]},
+  { group: 'Radio', desc: 'Si no coincide con la malla perderás el acceso remoto al repetidor. Requiere reiniciarlo.', items: [
+    { k: 'radio', custom: 'radio', get: 'get radio', set: v => 'set radio ' + v, expect: /-?\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*,\s*\d+\s*,\s*\d+/,
+      confirm: 'Cambiar la radio del repetidor puede dejarlo inaccesible si no coincide con la malla. ¿Continuar?' },
+    { k: 'tx', label: 'Potencia TX (dBm)', get: 'get tx', set: v => 'set tx ' + v, expect: NUM, cls: 'sm' },
+  ]},
+  { group: 'Reenvío', desc: 'Cómo retransmite paquetes. Los retardos evitan colisiones donde hay muchos repetidores.', items: [
+    { k: 'repeat', label: 'Repetir paquetes', get: 'get repeat', set: v => 'set repeat ' + v, opts: ['on', 'off'], expect: /^(on|off)\b/i },
+    { k: 'flood.max', label: 'Saltos flood máx. (0-64)', get: 'get flood.max', set: v => 'set flood.max ' + v, expect: NUM },
+    { k: 'txdelay', label: 'Retardo TX flood (0-2)', get: 'get txdelay', set: v => 'set txdelay ' + v, expect: NUM },
+    { k: 'direct.txdelay', label: 'Retardo TX directo (0-2)', get: 'get direct.txdelay', set: v => 'set direct.txdelay ' + v, expect: NUM },
+    { k: 'rxdelay', label: 'Retardo RX base (0-20)', get: 'get rxdelay', set: v => 'set rxdelay ' + v, expect: NUM },
+    { k: 'af', label: 'Factor airtime (hasta v1.14)', get: 'get af', set: v => 'set af ' + v, expect: NUM },
+    { k: 'dutycycle', label: 'Ciclo de trabajo % (v1.15+)', get: 'get dutycycle', set: v => 'set dutycycle ' + v, expect: /^\d+(\.\d+)?\s*%?$/ },
+  ]},
+  { group: 'Anuncios', desc: 'Zero-hop: 60-240 min (0 = desactivado). Flood: 3-168 h.', items: [
+    { k: 'advert.interval', label: 'Zero-hop (minutos)', get: 'get advert.interval', set: v => 'set advert.interval ' + v, expect: NUM },
+    { k: 'flood.advert.interval', label: 'Flood (horas)', get: 'get flood.advert.interval', set: v => 'set flood.advert.interval ' + v, expect: NUM },
+  ], actions: [['📣 Anunciar ahora', 'advert']] },
+  { group: 'Seguridad', desc: 'La contraseña de administrador no se puede leer, solo cambiar. La de invitado solo existe en salas.', items: [
+    { k: 'password', label: 'Nueva contraseña admin', set: v => 'password ' + v, type: 'password', confirm: '¿Cambiar la contraseña de administrador? Anótala: la necesitarás para volver a entrar.' },
+    { k: 'guest.password', label: 'Contraseña de invitado', get: 'get guest.password', set: v => 'set guest.password ' + v },
+  ]},
+  { group: 'Mantenimiento', desc: 'Reloj, versión, vecinos y reinicio.', items: [], actions: [
+    ['🕒 Sincronizar reloj', 'clock sync'], ['Ver reloj', 'clock'], ['Versión', 'ver'], ['Vecinos', 'neighbors'],
+    ['Borrar estadísticas', 'clear stats', '¿Borrar las estadísticas del repetidor?'], ['⟳ Reiniciar', 'reboot', '¿Reiniciar el repetidor?', true] ] },
+];
+const BW_OPTS = ['7.8','10.4','15.6','20.8','31.25','41.7','62.5','125','250','500'];
+const CLI_CHIPS = ['ver', 'clock', 'get radio', 'get repeat', 'neighbors', 'discover.neighbors', 'advert'];
+let admin = { pk: null, logged: false };
+let cliChain = Promise.resolve();
+const fid = k => 'rf_' + k.replace(/\./g, '_');
+
+function resetAdmin(){
+  admin = { pk: null, logged: false }; cliChain = Promise.resolve();
+  if (!$('aConfig')) return;
+  RPT_SCHEMA.forEach(g => g.items.forEach(it => { if ($('rr_freq') || it.custom !== 'radio') fieldClear(it.k); }));
+  $('aStatus').innerHTML = '<span class="muted">Pulsa «Estado» para pedir las estadísticas.</span>';
+  $('aConsole').innerHTML = ''; $('aPw').value = '';
+  setAdminState('', 'sin sesión'); renderAdminSelect();
+}
+function buildAdminConfig(){
+  $('aConfig').innerHTML = RPT_SCHEMA.map(g =>
+    '<div class="setrow"><div class="sethead"><h4>' + esc(g.group) + '</h4><p>' + esc(g.desc) + '</p></div><div class="fields">' +
+    g.items.map(it => it.custom === 'radio' ? radioFieldsHtml() : '<div class="field ' + (it.cls || '') + '"><label>' + esc(it.label) + '</label><div class="inl">' +
+      (it.opts ? '<select id="' + fid(it.k) + '"><option value=""></option>' + it.opts.map(o => '<option>' + o + '</option>').join('') + '</select>'
+               : '<input id="' + fid(it.k) + '" type="' + (it.type === 'number' ? 'text' : (it.type || 'text')) + '" ' + (it.type === 'number' ? 'inputmode="decimal" ' : '') + 'placeholder="' + esc(it.ph || '') + '" autocomplete="off">') +
+      '<button class="sm" data-rset="' + it.k + '" title="Guardar en el repetidor">💾</button></div></div>').join('') +
+    (g.actions || []).map(([label, cmd, conf], i) => '<button data-rcmd="' + esc(cmd) + '"' + (conf ? ' class="danger"' : '') + '>' + esc(label) + '</button>').join('') +
+    '</div></div>').join('');
+  $('aChips').innerHTML = CLI_CHIPS.map(c => '<button class="sm" data-chip="' + esc(c) + '">' + esc(c) + '</button>').join('');
+}
+function radioFieldsHtml(){
+  const presets = [...$('sPreset').options].map(o => '<option value="' + o.value + '">' + esc(o.textContent) + '</option>').join('');
+  return '<div class="field w3"><label>Preajuste</label><select id="rr_preset">' + presets + '</select></div>' +
+    '<div class="field sm"><label>Frecuencia (MHz)</label><input id="rr_freq" inputmode="decimal"></div>' +
+    '<div class="field sm"><label>BW (kHz)</label><select id="rr_bw"><option value=""></option>' + BW_OPTS.map(b => '<option>' + b + '</option>').join('') + '</select></div>' +
+    '<div class="field xs"><label>SF</label><select id="rr_sf"><option value=""></option>' + [5,6,7,8,9,10,11,12].map(x => '<option>' + x + '</option>').join('') + '</select></div>' +
+    '<div class="field xs"><label>CR</label><select id="rr_cr"><option value=""></option>' + [5,6,7,8].map(x => '<option>' + x + '</option>').join('') + '</select></div>' +
+    '<button class="sm" data-rset="radio" title="Guardar radio en el repetidor" style="margin-bottom:4px">💾 Guardar radio</button>';
+}
+// Lee/escribe el valor de un campo del esquema (la radio son 4 controles)
+function fieldGet(k){
+  if (k === 'radio') { const v = ['rr_freq','rr_bw','rr_sf','rr_cr'].map(id => $(id).value.trim()); return v.every(Boolean) ? v.join(',') : ''; }
+  return $(fid(k)).value.trim();
+}
+function fieldSet(k, v){
+  if (k === 'radio') {
+    const n = (v.match(/-?\d+(\.\d+)?/g) || []).map(Number);
+    if (n.length < 4) return false;
+    const [f, bw, sf, cr] = n;
+    $('rr_freq').value = f.toFixed(3);
+    const bwo = BW_OPTS.find(o => Math.abs(+o - bw) < 0.05);
+    if (!bwo) $('rr_bw').add(new Option(bw, bw));
+    $('rr_bw').value = bwo || String(bw); $('rr_sf').value = sf; $('rr_cr').value = cr;
+    const pr = [...$('rr_preset').options].find(o => { if (!o.value) return false; const q = o.value.split(',').map(Number); return Math.abs(q[0]-f) < 0.0015 && Math.abs(q[1]-bw) < 0.05 && q[2] === sf && q[3] === cr; });
+    $('rr_preset').value = pr ? pr.value : '';
+    return true;
+  }
+  $(fid(k)).value = v; return true;
+}
+function fieldClear(k, placeholder = ''){
+  if (k === 'radio') { ['rr_freq','rr_bw','rr_sf','rr_cr','rr_preset'].forEach(id => $(id).value = ''); $('rr_freq').placeholder = placeholder; return; }
+  const el = $(fid(k)); el.value = ''; el.placeholder = placeholder;
+}
+/* ------------------------------ Mapa ------------------------------
+   Leaflet se descarga solo al abrir el mapa (necesita Internet). */
+const MAP_COLORS = { 1: '#5aa9e6', 2: '#3ccf91', 3: '#e8b04a', 4: '#b48ef0' };
+let mapObj = null, mapLayer = null, leafletLoading = null;
+let mapAutoFit = true, mapLastCount = -1;   // re-encuadrar al llegar puntos nuevos mientras el usuario no mueva el mapa
+function loadLeaflet(){
+  if (window.L) return Promise.resolve();
+  if (leafletLoading) return leafletLoading;
+  leafletLoading = new Promise((res, rej) => {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    css.integrity = 'sha512-Zcn6bjR/8RZbLEpLIeOwNtzREBAJnUKESxces60Mpoj+2okopSAcSUIUOseddDm0cxnGQzxIR7vJgsLZbdLE3w=='; css.crossOrigin = '';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.integrity = 'sha512-BwHfrr4c9kmRkLw6iXFdzcdWV/PGkVgiIyIWLLlTSXzWQzxuSg4DiQUCpauz/EWjgk5TYQqX/kvn9pG1NpYfqg=='; js.crossOrigin = '';
+    js.onload = () => res(); js.onerror = () => { leafletLoading = null; rej(new Error('sin conexión')); };
+    document.head.appendChild(js);
+  });
+  return leafletLoading;
+}
+async function showMap(){
+  try { await loadLeaflet(); }
+  catch { $('mapMsg').textContent = 'El mapa necesita conexión a Internet para descargar el visor y los mapas. El resto de la web funciona sin ella.'; return; }
+  if (!mapObj) {
+    $('map').innerHTML = '';
+    mapObj = L.map('map', { worldCopyJump: true }).setView([40.4, -3.7], 6);
+    // Capas que funcionan sin clave y desde un archivo local (file://)
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+    const esriAttr = 'Tiles &copy; <a href="https://www.esri.com" target="_blank">Esri</a>';
+    const layers = {
+      'Calles': L.tileLayer(ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: esriAttr + ', HERE, Garmin, &copy; OpenStreetMap' }),
+      'Satélite': L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: esriAttr + ', Maxar, Earthstar Geographics' }),
+      'Gris oscuro': L.tileLayer(ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: esriAttr + ', HERE, Garmin, &copy; OpenStreetMap' }),
+      'Topográfico': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, subdomains: 'abc',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>, SRTM | &copy; <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> (CC-BY-SA)' }),
+    };
+    let saved = 'Calles'; try { saved = localStorage.getItem('mmg_map_layer') || 'Calles'; } catch {}
+    (layers[saved] || layers['Calles']).addTo(mapObj);
+    L.control.layers(layers).addTo(mapObj);
+    mapObj.on('baselayerchange', e => { try { localStorage.setItem('mmg_map_layer', e.name); } catch {} });
+    // si una capa no carga, avisar una vez para que se pruebe otra
+    let tileErrs = 0;
+    Object.values(layers).forEach(l => l.on('tileerror', () => { if (++tileErrs === 6) toast('El mapa de fondo no carga. Prueba otra capa con el botón de capas (arriba a la derecha).', 'warn'); }));
+    mapLayer = L.layerGroup().addTo(mapObj);
+    mapObj.on('dragstart', () => { mapAutoFit = false; });
+    mapObj.getContainer().addEventListener('wheel', () => { mapAutoFit = false; }, { passive: true });
+    mapObj.getContainer().addEventListener('click', e => { if (e.target.closest('.leaflet-control-zoom')) mapAutoFit = false; });
+    renderMap(true);
+  } else { mapObj.invalidateSize(); renderMap(false); }
+}
+function mapPoints(){
+  const types = [...document.querySelectorAll('.mapf:checked')].map(x => +x.value);
+  return [...S.contacts.values()].filter(c => !blocked[c.pubHex] && (c.lat || c.lon) && types.includes(c.type));
+}
+function renderMap(fit){
+  if (!mapObj) return;
+  mapLayer.clearLayers();
+  const pts = mapPoints(), bounds = [];
+  for (const c of pts) {
+    const isNode = c.type === 2 || c.type === 3;
+    L.circleMarker([c.lat, c.lon], { radius: 7, color: '#0f1418', weight: 2, fillColor: MAP_COLORS[c.type] || '#999', fillOpacity: .95 })
+      .bindPopup('<b>' + (TYPE_ICON[c.type] || '') + ' ' + esc(c.name || c.prefix) + '</b><br>' + (TYPE_NAME[c.type] || '') +
+        '<br>Último anuncio: ' + relTime(c.lastAdvert) + '<br>Ruta: ' + (c.pathLen === 0xFF ? 'flood' : (c.pathLen & 63) + ' saltos') +
+        '<br><span style="font-family:monospace;font-size:11px">' + c.prefix + '</span><br>' +
+        (c.type === 1 || c.type === 3 ? '<button data-mapchat="' + c.pubHex + '">💬 Chat</button> ' : '') +
+        (isNode ? '<button data-mapadmin="' + c.pubHex + '">🛠 Administrar</button>' : ''))
+      .bindTooltip(esc(c.name || c.prefix), { direction: 'top', offset: [0, -6] })
+      .addTo(mapLayer);
+    bounds.push([c.lat, c.lon]);
+  }
+  const me = S.self;
+  if (me && (me.lat || me.lon)) {
+    L.circleMarker([me.lat, me.lon], { radius: 9, color: '#fff', weight: 2, fillColor: '#e5625c', fillOpacity: 1 })
+      .bindTooltip('📍 ' + esc(me.name) + ' (mi nodo)', { direction: 'top', offset: [0, -8] }).addTo(mapLayer);
+    bounds.push([me.lat, me.lon]);
+  }
+  const total = [...S.contacts.values()].filter(c => !blocked[c.pubHex]).length;
+  $('mapInfo').textContent = pts.length + ' en el mapa · ' + (total - [...S.contacts.values()].filter(c => !blocked[c.pubHex] && (c.lat || c.lon)).length) + ' contactos sin posición';
+  if (fit) mapAutoFit = true;
+  if (bounds.length && (fit || (mapAutoFit && bounds.length !== mapLastCount))) mapObj.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
+  mapLastCount = bounds.length;
+}
+const FAV_KEY = 'mmg_rpt_fav', CFG_KEY = 'mmg_rpt_cfg';
+const loadJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+function renderFavs(){
+  const favs = loadJ(FAV_KEY, []).map(pk => S.contacts.get(pk)).filter(Boolean);
+  $('aFavs').hidden = !favs.length;
+  $('aFavs').innerHTML = favs.map(c => '<button class="sm' + (admin.pk === c.pubHex ? ' pri' : '') + '" data-fav="' + c.pubHex + '">★ ' + esc(c.name) + '</button>').join('');
+  const on = admin.pk && loadJ(FAV_KEY, []).includes(admin.pk);
+  $('aFav').textContent = on ? '★' : '☆'; $('aFav').title = on ? 'Quitar de favoritos' : 'Marcar como favorito';
+  $('aFav').style.color = on ? 'var(--warn)' : '';
+}
+function toggleFav(){
+  if (!admin.pk) return toast('Busca y elige primero un repetidor', 'warn');
+  let favs = loadJ(FAV_KEY, []);
+  favs = favs.includes(admin.pk) ? favs.filter(x => x !== admin.pk) : [...favs, admin.pk];
+  saveJ(FAV_KEY, favs); renderFavs();
+}
+// valores leídos de cada repetidor (para mostrarlos al instante) y comandos que no soporta
+function cfgCache(pk){ const all = loadJ(CFG_KEY, {}); const c = all[pk] || { v: {}, ns: {}, ts: 0 }; if (Array.isArray(c.ns)) c.ns = {}; return c; }
+function cfgSave(pk, c){ const all = loadJ(CFG_KEY, {}); all[pk] = c; saveJ(CFG_KEY, all); }
+const NS_DAYS = 30;   // un «no soportado» se vuelve a comprobar pasado este tiempo
+function isNs(c, k){ return c.ns[k] && now() - c.ns[k] < NS_DAYS * 86400; }
+function applyCfgCache(){
+  if (!admin.pk) return;
+  const c = cfgCache(admin.pk);
+  for (const [k, v] of Object.entries(c.v)) fieldSet(k, v);
+  for (const k of Object.keys(c.ns)) if (isNs(c, k)) fieldClear(k, 'no soportado');
+  if (c.ts) setAdminState('', 'valores guardados ' + relTime(c.ts) + ' · sin sesión');
+}
+function renderAdminSelect(){
+  const sel = $('aNode'); if (!sel) return;
+  const cur = admin.pk;
+  const nodes = [...S.contacts.values()].filter(c => (c.type === 2 || c.type === 3) && !blocked[c.pubHex]).sort((a, b) => a.name.localeCompare(b.name));
+  sel.innerHTML = '<option value=""></option>' + nodes.map(c => '<option value="' + c.pubHex + '">' + TYPE_ICON[c.type] + ' ' + esc(c.name) + ' · ' + c.prefix + '</option>').join('');
+  sel.value = (cur && nodes.some(c => c.pubHex === cur)) ? cur : '';
+  if (sel.value !== admin.pk) onAdminNodeChange();
+  const cc = adminContact(); if (document.activeElement !== $('aSearch')) $('aSearch').value = cc ? cc.name : '';
+  $('aCount').textContent = nodes.length ? '(' + nodes.length + ')' : '';
+  renderFavs();
+}
+function adminContact(){ return S.contacts.get($('aNode').value) || null; }
+function adminNodes(){ return [...S.contacts.values()].filter(c => (c.type === 2 || c.type === 3) && !blocked[c.pubHex]); }
+let comboHl = 0;
+function renderCombo(){
+  const q = $('aSearch').value.trim().toLowerCase();
+  if (!q) { $('aResults').hidden = true; return; }
+  const list = adminNodes().filter(c => !q || c.name.toLowerCase().includes(q) || c.pubHex.startsWith(q))
+    .sort((a, b) => (q && a.name.toLowerCase().startsWith(q) ? 0 : 1) - (q && b.name.toLowerCase().startsWith(q) ? 0 : 1) || b.lastAdvert - a.lastAdvert).slice(0, 50);
+  comboHl = Math.min(comboHl, Math.max(0, list.length - 1));
+  $('aResults').innerHTML = list.length ? list.map((c, i) => '<div data-pick="' + c.pubHex + '" class="' + (i === comboHl ? 'hl' : '') + '"><span>' + TYPE_ICON[c.type] + ' ' + esc(c.name) + ' <span class="mono muted">' + c.prefix.slice(0, 8) + '</span></span><span class="meta">' + relTime(c.lastAdvert) + ' · ' + (c.pathLen === 0xFF ? 'flood' : (c.pathLen & 63) + ' saltos') + '</span></div>').join('')
+                                      : '<div class="muted">Sin resultados</div>';
+  $('aResults').hidden = false;
+}
+function pickAdmin(pk){
+  const c = S.contacts.get(pk); if (!c) return;
+  $('aNode').value = pk; $('aSearch').value = c.name; $('aResults').hidden = true;
+  if (admin.pk !== pk) onAdminNodeChange();
+}
+function setAdminState(kind, text){ const e = $('aState'); e.className = 'pill ' + kind; e.textContent = text; }
+function onAdminNodeChange(){
+  admin = { pk: $('aNode').value || null, logged: false };
+  RPT_SCHEMA.forEach(g => g.items.forEach(it => { if ($('rr_freq') || it.custom !== 'radio') fieldClear(it.k); }));
+  $('aStatus').innerHTML = '<span class="muted">Pulsa «Estado» para pedir las estadísticas.</span>';
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(RPW_KEY) || '{}'); } catch {}
+  $('aPw').value = saved[admin.pk] || ''; $('aRemember').checked = !!saved[admin.pk];
+  setAdminState('', 'sin sesión');
+  applyCfgCache(); renderFavs();
+}
+function openAdmin(c){ showTab('admin'); renderAdminSelect(); pickAdmin(c.pubHex); }
+function consoleAdd(cls, text, who){
+  const box = $('aConsole'); const d = document.createElement('div'); d.className = cls;
+  d.textContent = new Date().toLocaleTimeString('es-ES') + ' ' + (cls === 'o' ? '→ ' : cls === 'i' ? '← ' : '✗ ') + (who ? '[' + who + '] ' : '') + text;
+  box.appendChild(d); while (box.children.length > 300) box.firstChild.remove();
+  box.scrollTop = box.scrollHeight;
+}
+async function adminLogin(){
+  const c = adminContact(); if (!c) return toast('Elige un repetidor', 'warn');
+  const pw = $('aPw').value;
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(RPW_KEY) || '{}'); } catch {}
+  if ($('aRemember').checked) saved[c.pubHex] = pw; else delete saved[c.pubHex];
+  try { localStorage.setItem(RPW_KEY, JSON.stringify(saved)); } catch {}
+  setAdminState('warn', 'iniciando sesión…');
+  try {
+    await simple(new W().u8(CMD.SEND_LOGIN).bytes(c.pub).str(pw).out(), [RESP.SENT]);
+    const d = await waitFor('login', () => true, 30000, 'El repetidor no respondió (¿fuera de alcance?)');
+    if (!d.ok) throw new Error('Contraseña incorrecta');
+    admin.logged = true;
+    setAdminState('ok', 'sesión iniciada');
+    toast('Sesión iniciada en ' + c.name);
+    await adminStatus();
+  } catch (e) { setAdminState('err', e.message); toast(e.message, 'err'); }
+}
+async function adminStatus(){
+  const c = adminContact(); if (!c) return;
+  $('aStatus').innerHTML = '<span class="muted">Pidiendo estado…</span>';
+  try {
+    await simple(new W().u8(CMD.SEND_STATUS_REQ).bytes(c.pub).out(), [RESP.SENT]);
+    const d = await waitFor('status', d => c.pubHex.startsWith(d.prefix), 30000, 'Sin respuesta de estado');
+    $('aStatus').innerHTML = kvHtml(d.rows) + '<div class="muted" style="margin-top:6px;font-size:12px">Actualizado ' + new Date().toLocaleTimeString('es-ES') + '</div>';
+  } catch (e) { $('aStatus').innerHTML = '<span style="color:var(--err)">' + esc(e.message) + '</span>'; }
+}
+function cli(c, text, opts = {}){
+  const p = cliChain.then(() => doCli(c, text, opts));
+  cliChain = p.catch(() => {});
+  return p;
+}
+async function doCli(c, text, { noReply = false, expect = null, retries = 0 } = {}){
+  for (let attempt = 0; ; attempt++) {
+    consoleAdd('o', text + (attempt ? '  (reintento ' + attempt + ')' : ''), c.name);
+    const f = await simple(new W().u8(CMD.SEND_TXT).u8(1).u8(0).u32(nextTs()).bytes(c.pub.slice(0, 6)).str(text).out(), [RESP.SENT]);
+    if (noReply) return '';
+    const r = new R(f, 1); r.u8(); r.u32(); const to = r.u32();
+    const ms = Math.min(Math.max(to * 1.5, 10000), 45000);
+    try {
+      // Solo se acepta una respuesta que encaje con lo pedido; una respuesta tardía de otro
+      // comando no se confunde con esta (queda en la consola como mensaje suelto).
+      const d = await waitFor('cli', d => c.pubHex.startsWith(d.prefix) && (!expect || isErrReply(d.text) || expect.test(cleanReply(d.text))),
+                              ms, 'Sin respuesta del repetidor a «' + text + '»');
+      consoleAdd('i', d.text, c.name);
+      return d.text;
+    } catch (e) {
+      if (attempt < retries && transport && adminContact() === c) { await sleep(800); continue; }
+      consoleAdd('e', e.message); throw e;
+    }
+  }
+}
+const cleanReply = t => t.replace(/^\s*-?>\s*/, '').trim();
+const isErrReply = t => /^(\?|err|error|unknown|not supported|unsupported)/i.test(cleanReply(t)) || /unsupported|unknown (cmd|command|config)/i.test(t);
+function needAdmin(){
+  const c = adminContact(); if (!c) { toast('Elige un repetidor', 'warn'); return null; }
+  if (!admin.logged) toast('Aún no has iniciado sesión: si el repetidor no te reconoce como administrador, no responderá.', 'warn');
+  return c;
+}
+async function adminReadAll(){
+  const c = needAdmin(); if (!c) return;
+  const cache = cfgCache(c.pubHex);
+  // lo que este repetidor ya dijo que no soporta no se vuelve a preguntar (ahorra la espera)
+  const items = RPT_SCHEMA.flatMap(g => g.items).filter(it => it.get && !isNs(cache, it.k));
+  let ok = 0;
+  for (let i = 0; i < items.length; i++) {
+    if (adminContact() !== c || !transport) return;
+    const it = items[i]; setAdminState('warn', 'leyendo ' + (i + 1) + '/' + items.length + '…');
+    try {
+      const t = await cli(c, it.get, { expect: it.expect, retries: 1 });
+      if (isErrReply(t)) { fieldClear(it.k, 'no soportado'); cache.ns[it.k] = now(); delete cache.v[it.k]; cfgSave(c.pubHex, cache); continue; }
+      const v = cleanReply(t);
+      if (fieldSet(it.k, v)) { ok++; cache.v[it.k] = v; delete cache.ns[it.k]; cache.ts = now(); cfgSave(c.pubHex, cache); }
+      else fieldClear(it.k, 'formato no reconocido');
+    } catch (e) { fieldClear(it.k, 'sin respuesta'); }
+  }
+  setAdminState(ok ? 'ok' : 'err', ok ? 'configuración leída (' + ok + '/' + items.length + ')' : 'no se pudo leer');
+}
+async function adminSet(k){
+  const c = needAdmin(); if (!c) return;
+  const it = RPT_SCHEMA.flatMap(g => g.items).find(x => x.k === k);
+  const v = fieldGet(k);
+  if (!v) return toast(k === 'radio' ? 'Completa frecuencia, BW, SF y CR' : 'Escribe un valor', 'warn');
+  if (it.confirm && !confirm(it.confirm)) return;
+  try {
+    const t = await cli(c, it.set(v));
+    if (isErrReply(t)) toast('El repetidor respondió: ' + cleanReply(t), 'err');
+    else {
+      toast((it.label || 'Radio') + ': ' + (cleanReply(t) || 'OK'));
+      if (k !== 'password') { const cache = cfgCache(c.pubHex); cache.v[k] = v; cfgSave(c.pubHex, cache); }
+    }
+    if (k === 'password') fieldClear(k);
+    if (k === 'radio' && !isErrReply(t)) toast('Reinicia el repetidor para aplicar la radio (Mantenimiento → Reiniciar).', 'warn');
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function adminCmd(cmd){
+  const c = needAdmin(); if (!c) return;
+  const a = RPT_SCHEMA.flatMap(g => g.actions || []).find(x => x[1] === cmd);
+  if (a?.[2] && !confirm(a[2])) return;
+  try { const t = await cli(c, cmd, { noReply: !!a?.[3] }); toast(cmd + ': ' + (cleanReply(t).slice(0, 120) || 'enviado')); }
+  catch (e) { toast(e.message, 'err'); }
+}
+
+/* ------------------------------ Render ------------------------------ */
+let connKind = null;   // 'serial' | 'ble' mientras hay conexión o se está conectando
+function setConn(state, text){
+  $('connText').textContent = text; $('navConn').textContent = text;
+  for (const [id, k] of [['btnSerial', 'serial'], ['btnBle', 'ble']]) {
+    const b = $(id); b.classList.remove('on', 'busy');
+    if (state && connKind === k) b.classList.add(state === 'on' ? 'on' : 'busy');
+    b.title = (state && connKind === k) ? text : (k === 'ble' ? 'Conectar por Bluetooth' : 'Conectar por cable USB');
+  }
+}
+function setEnabled(on){
+  $('welcome').hidden = on; $('dash').hidden = !on;
+  document.querySelectorAll('#tab-settings button, #tab-channels button, #tab-contacts button, #dash button, #tab-admin button').forEach(b => b.disabled = !on);
+  $('msgInput').disabled = $('msgSend').disabled = !(on && S.active);
+  $('chInput').disabled = $('chSend').disabled = !(on && S.chView != null);
+}
+function renderAll(){ renderDash(); renderContacts(); renderChannels(); renderConvs(); renderMsgs(); fillSettings(); renderPending(); }
+function battPct(mv){ return Math.max(0, Math.min(100, Math.round((mv - 3300) / 9))); }
+function renderDash(){
+  const s = S.self, d = S.dev || {}; if (!s) return;
+  $('dName').textContent = s.name || '—';
+  if (S.batt) {
+    $('dBatt').innerHTML = (S.batt.mv/1000).toFixed(2) + ' V <span class="muted" style="font-size:13px">~' + battPct(S.batt.mv) + '%</span>';
+    $('dStorage').textContent = S.batt.total ? (S.batt.used + ' / ' + S.batt.total + ' KB') : '—';
+  }
+  $('dContacts').textContent = S.contacts.size + (d.maxContacts ? ' / ' + d.maxContacts : '');
+  $('contactCount').textContent = S.contacts.size || '';
+  const kv = arr => arr.map(([k,v]) => '<div>' + esc(k) + '</div><div>' + esc(v) + '</div>').join('');
+  $('dDevice').innerHTML = kv([
+    ['Modelo', d.model || '—'], ['Firmware', (d.version || '—') + (d.build ? ' (' + d.build + ')' : '')],
+    ['Protocolo', 'v' + d.fw], ['Canales máx.', d.maxChannels ?? '—'],
+    ['Posición', s.lat || s.lon ? s.lat.toFixed(5) + ', ' + s.lon.toFixed(5) : 'sin posición'],
+  ]);
+  $('dRadio').innerHTML = kv([
+    ['Frecuencia', s.freq.toFixed(3) + ' MHz'], ['Ancho de banda', s.bw + ' kHz'],
+    ['SF / CR', 'SF' + s.sf + ' · CR4/' + s.cr], ['Potencia TX', s.tx + ' dBm (máx. ' + s.maxTx + ')'],
+    ['Añadir contactos', s.manualAdd ? 'manual' : 'automático'],
+  ]);
+  $('dPub').textContent = s.pubHex;
+}
+function relTime(ts){
+  if (!ts) return '—';
+  const d = now() - ts;
+  if (d < 0) return 'reloj adelantado';
+  if (d < 60) return 'hace ' + d + ' s';
+  if (d < 3600) return 'hace ' + Math.floor(d/60) + ' min';
+  if (d < 86400) return 'hace ' + Math.floor(d/3600) + ' h';
+  return 'hace ' + Math.floor(d/86400) + ' d';
+}
+function fmtDur(s){ const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60); return (d ? d + 'd ' : '') + h + 'h ' + m + 'm'; }
+function pathText(c){
+  if (c.pathLen === 0xFF) return '<span class="pill warn">flood</span>';
+  const hops = c.pathLen & 0x3F;
+  return '<span class="pill ok">' + (hops === 0 ? 'directo' : hops + ' saltos') + '</span>';
+}
+function filteredContacts(){
+  const q = $('cSearch').value.trim().toLowerCase(), t = $('cType').value;
+  return [...S.contacts.values()].filter(c => !blocked[c.pubHex] && (!t || c.type == t) &&
+    (!q || c.name.toLowerCase().includes(q) || c.pubHex.includes(q)));
+}
+function renderContacts(){
+  const sort = $('cSort').value;
+  let list = filteredContacts();
+  list.sort(sort === 'name' ? (a,b) => a.name.localeCompare(b.name) : (a,b) => b.lastAdvert - a.lastAdvert);
+  $('cBody').innerHTML = list.length ? list.map(c => {
+    const isNode = c.type === 2 || c.type === 3;
+    return '<tr><td class="ico" title="' + (TYPE_NAME[c.type] || c.type) + '">' + (TYPE_ICON[c.type] || '❔') + '</td>' +
+      '<td class="cname">' + esc(c.name || '(sin nombre)') + '</td><td data-label="Último anuncio">' + relTime(c.lastAdvert) + '</td><td data-label="Ruta">' + pathText(c) + '</td>' +
+      '<td class="mono' + (c.lat || c.lon ? '' : ' nopos') + '" data-label="Posición">' + (c.lat || c.lon ? '<a style="color:var(--blue)" target="_blank" href="https://www.openstreetmap.org/?mlat=' + c.lat + '&mlon=' + c.lon + '#map=13/' + c.lat + '/' + c.lon + '">' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + '</a>' : '—') + '</td>' +
+      '<td class="mono" data-label="Clave" title="' + c.pubHex + '">' + c.prefix + '</td>' +
+      '<td class="cmeta"><span class="nw">🕒 ' + relTime(c.lastAdvert) + '</span>' + (c.lat || c.lon ? ' · <span class="nw">📍 ' + c.lat.toFixed(3) + ', ' + c.lon.toFixed(3) + '</span>' : '') + ' · <span class="nw">🔑 <span class="mono">' + c.prefix.slice(0, 8) + '</span></span></td><td class="cact"><div class="actions" data-pk="' + c.pubHex + '">' +
+      (c.type === 1 || c.type === 3 ? '<button class="sm' + (S.unread['c:' + c.pubHex] ? ' pri' : '') + '" data-a="chat" title="Abrir chat">💬' + (S.unread['c:' + c.pubHex] ? ' ' + S.unread['c:' + c.pubHex] : '') + '</button>' : '') +
+      (isNode ? '<button class="sm" data-a="login" title="Administrar">🛠<span class="lbl"> Administrar</span></button>' : '') +
+      '<button class="sm" data-a="reset" title="Reiniciar ruta">↺<span class="lbl"> Ruta</span></button><button class="sm" data-a="share" title="Compartir por zero-hop">📣</button>' +
+      '<button class="sm" data-a="export" title="Exportar tarjeta">📤</button><button class="sm danger" data-a="block" title="Bloquear">🚫</button><button class="sm danger" data-a="remove" title="Eliminar">🗑</button></div></td></tr>';
+  }).join('') : '<tr><td colspan="7" class="empty">' + (S.contacts.size ? 'Ningún contacto coincide con el filtro' : 'Sin contactos todavía. Envía un anuncio para que otros te descubran.') + '</td></tr>';
+  if (!transport) $('cBody').querySelectorAll('button').forEach(b => b.disabled = true);
+}
+function renderPending(){
+  $('pendingBox').hidden = !S.pending.size; $('pendingCount').textContent = '(' + S.pending.size + ')';
+  $('pendingList').innerHTML = [...S.pending.values()].map(c =>
+    '<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #222d35"><span>' + (TYPE_ICON[c.type] || '❔') + ' ' + esc(c.name || c.prefix) +
+    ' <span class="mono muted">' + c.prefix + '</span></span><span class="row"><button class="sm pri" data-add="' + c.pubHex + '">Añadir</button><button class="sm" data-ign="' + c.pubHex + '">Ignorar</button><button class="sm danger" data-pblock="' + c.pubHex + '">🚫 Bloquear</button></span></div>').join('');
+}
+function renderChannels(){ renderNavChannels(); renderHomeChannels(); }
+function chLabel(c){ const n = c.name || ''; return 'Canal ' + (/^public$/i.test(n) ? 'Público' : n); }
+function chTile(c){
+  const u = S.unread['ch:' + c.idx] || 0;
+  return '<button class="tile chtile" data-opench="' + c.idx + '"><b>📡</b><span>' + esc(chLabel(c)) + '</span>' + (u ? '<i class="tbadge">' + u + '</i>' : '') + '</button>';
+}
+function renderHomeChannels(){
+  const used = S.channels.filter(c => !c.empty);   // ya vienen ordenados por ranura
+  const chU = used.reduce((a, c) => a + (S.unread['ch:' + c.idx] || 0), 0);
+  $('homeChannels').innerHTML = used.slice(0, 10).map(chTile).join('') || '<div class="muted">Sin canales</div>';
+  $('tbAllCh').hidden = !chU; $('tbAllCh').textContent = chU;
+  $('allChannels').innerHTML = used.map(chTile).join('') + (transport ? '<button class="tile chtile" data-addch="1"><b>＋</b><span>Añadir canal</span></button>' : '');
+}
+function openChannelEditor(idx){
+  const editing = idx != null ? S.channels.find(c => c.idx == idx) : null;
+  const free = S.channels.filter(c => c.empty);
+  if (!editing && !free.length) return toast('No quedan ranuras libres: borra o edita un canal existente', 'warn');
+  const slots = editing ? [editing] : free;
+  $('chIdx').innerHTML = slots.map(c => '<option value="' + c.idx + '">' + c.idx + '</option>').join('');
+  $('chIdx').disabled = !!editing;
+  $('chDlgTitle').textContent = editing ? 'Editar canal «' + editing.name + '»' : 'Añadir canal';
+  $('chName').value = editing ? editing.name : ''; $('chKey').value = editing ? editing.keyHex : '';
+  $('chDelete').hidden = !editing;
+  $('chDlg').showModal(); (editing ? $('chKey') : $('chName')).focus();
+}
+function convList(){
+  const ch = S.channels.filter(c => !c.empty).map(c => ({ key: 'ch:' + c.idx, name: c.name || ('Canal ' + c.idx), icon: '📡' }));
+  const ct = [...S.contacts.values()].filter(c => (c.type === 1 || c.type === 3) && !blocked[c.pubHex]).map(c => ({ key: 'c:' + c.pubHex, name: c.name, icon: TYPE_ICON[c.type] }));
+  // conversaciones con remitentes que ya no están en contactos
+  for (const k of Object.keys(S.convs)) if (k.startsWith('c:') && !blocked[k.slice(2)] && !S.contacts.has(k.slice(2)) && !ct.some(x => x.key === k)) ct.push({ key: k, name: k.slice(2, 14) + '…', icon: '❔' });
+  const last = k => { const a = S.convs[k]; return a?.length ? a[a.length-1].rx || a[a.length-1].ts : 0; };
+  ct.sort((a,b) => last(b.key) - last(a.key) || a.name.localeCompare(b.name));
+  return { ch, ct, last };
+}
+function renderConvs(){
+  const { ch, ct } = convList();
+  const item = c => {
+    const a = S.convs[c.key]; const lm = a?.length ? a[a.length-1] : null; const u = S.unread[c.key] || 0;
+    return '<div class="conv' + (S.active === c.key ? ' active' : '') + '" data-conv="' + c.key + '"><div style="min-width:0"><div class="n">' + c.icon + ' ' + esc(c.name) + '</div>' +
+      '<div class="p">' + (lm ? esc((lm.dir === 'out' ? 'Tú: ' : (lm.sender ? lm.sender + ': ' : '')) + lm.text) : '&nbsp;') + '</div></div>' + (u ? '<span class="badge" style="background:var(--acc2);border-radius:99px;padding:0 7px;height:18px;font-size:11px">' + u + '</span>' : '') + '</div>';
+  };
+  $('convs').innerHTML = '<div class="grp">Canales</div>' + (ch.map(item).join('') || '<div class="conv muted">—</div>') +
+    '<div class="grp">Contactos</div>' + (ct.map(item).join('') || '<div class="conv muted">—</div>');
+  const total = Object.values(S.unread).reduce((a,b) => a + b, 0);
+  const dm = Object.entries(S.unread).filter(([k]) => k.startsWith('c:')).reduce((a,[,v]) => a + v, 0);
+  $('unreadBadge').hidden = !dm; $('unreadBadge').textContent = dm;
+  if (isTab('contacts')) renderContacts();
+  document.title = (total ? '(' + total + ') ' : '') + 'MMG AC4VK V1.0';
+  renderNavChannels();
+  const chU = total - dm;
+  $('tbContacts').hidden = !dm; $('tbContacts').textContent = dm;
+  renderHomeChannels();
+}
+function convTitle(key){
+  if (key.startsWith('ch:')) return '📡 ' + channelName(+key.slice(3));
+  const c = S.contacts.get(key.slice(2)); return c ? (TYPE_ICON[c.type] + ' ' + c.name) : key.slice(2, 14);
+}
+function fmtTime(ts){ const d = new Date(ts * 1000); const today = new Date().toDateString() === d.toDateString(); return today ? d.toLocaleTimeString('es-ES', {hour:'2-digit',minute:'2-digit'}) : d.toLocaleString('es-ES', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function statusIcon(m){ return {enviando:'⏳ enviando', enviado:'✓ enviado', entregado:'✓✓ entregado', 'sin confirmar':'⚠ sin confirmar', error:'✗ error'}[m.status] || ''; }
+function renderMsgs(){
+  const key = S.active;
+  if (!key) { $('msgs').innerHTML = '<div class="empty">Elige un canal o un contacto a la izquierda</div>'; return; }
+  const c = key.startsWith('c:') ? S.contacts.get(key.slice(2)) : null;
+  $('paneHead').innerHTML = '<b>' + esc(convTitle(key)) + '</b>' + (c ? ' ' + pathText(c) : '') +
+    '<span style="margin-left:auto" class="row"><button class="sm" id="convClear">Vaciar historial</button></span>';
+  fillMsgBox($('msgs'), key);
+}
+const openRoutes = new Set();
+const msgId = m => (m.ts || 0) + '-' + (m.rx || 0);
+function fillMsgBox(box, key){
+  const arr = S.convs[key] || [];
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML = arr.length ? arr.map(m => {
+    const meta = [fmtTime(m.ts)];
+    if (m.dir === 'in') { if (m.path != null) meta.push(m.path === 0xFF ? 'directo' : saltos(m.path & 0x3F)); if (m.snr != null) meta.push('SNR ' + m.snr + ' dB'); }
+    else { meta.push(statusIcon(m)); if (m.rtt) meta.push(m.rtt + ' ms'); }
+    const id = msgId(m), nh = m.heard ? m.heard.length : 0, open = openRoutes.has(id);
+    const routesBtn = m.dir === 'in' && nh ? '<button class="reply' + (open ? ' on' : '') + '" data-routes="' + id + '" title="Ver rutas">📶<small>' + nh + '</small></button>' : '';
+    const replyBtn = m.dir === 'in' && m.sender ? '<button class="reply" data-reply="' + esc(m.sender) + '" title="Responder">↩</button>' : '';
+    const who = m.dir === 'in' && (m.sender || nh) ? '<div class="who"><span>' + esc(m.sender || '') + '</span><span class="acts">' + routesBtn + replyBtn + '</span></div>' : '';
+    const echoBtn = m.dir === 'out' && nh ? ' <button class="reply' + (open ? ' on' : '') + '" data-routes="' + id + '" title="Repetidores que lo reenviaron">🔁<small>Repetido por ' + nh + '</small></button>' : '';
+    return '<div class="msg ' + m.dir + '" data-mid="' + id + '">' + who + linkify(esc(m.text)) + '<div class="meta">' + esc(meta.join(' · ')) + echoBtn + '</div>' + (open ? heardHtml(m) : '') + '</div>';
+  }).join('') : '<div class="empty">Sin mensajes</div>';
+  if (atBottom || box.dataset.key !== key) box.scrollTop = box.scrollHeight;
+  box.dataset.key = key;
+}
+function openConv(key){
+  S.active = key; delete S.unread[key];
+  showTab('chat'); renderConvs(); renderMsgs();
+  $('msgInput').disabled = $('msgSend').disabled = !transport;
+  if (!matchMedia('(pointer:coarse)').matches) $('msgInput').focus(); saveStore();
+}
+function isViewing(key){
+  return (S.active === key && isTab('chat')) || (S.chView != null && key === 'ch:' + S.chView && isTab('channels') && !$('chChatView').hidden);
+}
+function renderNavChannels(){
+  const used = S.channels.filter(c => !c.empty);
+  $('navChannels').innerHTML = (used.length ? used.map(c => {
+    const u = S.unread['ch:' + c.idx] || 0;
+    return '<div class="subitem' + (S.chView === c.idx && isTab('channels') && !$('chChatView').hidden ? ' active' : '') + '" data-navch="' + c.idx + '"><span>' + esc(c.name || ('Canal ' + c.idx)) + '</span>' +
+      (u ? '<span class="badge">' + u + '</span>' : '') + '</div>';
+  }).join('') : '<div class="subitem">' + (transport ? 'Sin canales' : 'Sin conexión') + '</div>') +
+    (transport ? '<div class="subitem" data-navadd="1">＋ Añadir canal</div>' : '');
+}
+function toggleNavChannels(open){
+  const nc = $('navChannels'); nc.hidden = open === undefined ? !nc.hidden : !open;
+  $('navChArrow').textContent = nc.hidden ? '▸' : '▾';
+  renderNavChannels();
+}
+function showChannelList(){
+  S.chView = null; $('chChatView').hidden = true; $('chListView').hidden = false;
+  renderNavChannels();
+}
+function openChannelView(idx){
+  S.chView = idx;
+  showTab('channels');
+  $('chListView').hidden = true; $('chChatView').hidden = false;
+  delete S.unread['ch:' + idx];
+  toggleNavChannels(true);
+  renderChanChat(); renderConvs(); saveStore();
+  $('chInput').disabled = $('chSend').disabled = !transport;
+  updateChCnt(); if (!matchMedia('(pointer:coarse)').matches) $('chInput').focus();
+}
+function renderChanChat(){
+  if (S.chView == null) return;
+  const ch = S.channels.find(c => c.idx === S.chView && !c.empty);
+  if (!ch) { showChannelList(); return; }
+  $('chHead').innerHTML = '<b>📡 ' + esc(ch.name || ('Canal ' + ch.idx)) + '</b> <span class="pill">#' + ch.idx + '</span>' +
+    '<span style="margin-left:auto" class="row"><button class="sm" id="chMute" title="' + (isChMuted(ch.idx) ? 'Sonido desactivado' : 'Sonido activado') + '">' + (isChMuted(ch.idx) ? '🔕' : '🔔') + '</button><button class="sm" id="chClear" title="Vaciar historial">🗑 Vaciar</button><button class="sm" data-chedit="' + ch.idx + '" title="Editar canal">✏️ Editar</button></span>';
+  fillMsgBox($('chMsgs'), 'ch:' + ch.idx);
+}
+function updateChCnt(){
+  const n = enc.encode($('chInput').value).length;
+  $('chCnt').textContent = n + '/' + MAX_TEXT; $('chCnt').style.color = n > MAX_TEXT ? 'var(--err)' : '';
+}
+function updateCnt(){
+  const n = enc.encode($('msgInput').value).length;
+  $('msgCnt').textContent = n + '/' + MAX_TEXT; $('msgCnt').style.color = n > MAX_TEXT ? 'var(--err)' : '';
+}
+function fillSettings(){
+  const s = S.self; if (!s) return;
+  $('sName').value = s.name; $('sLat').value = s.lat || ''; $('sLon').value = s.lon || '';
+  $('sFreq').value = s.freq.toFixed(3);
+  const bwOpt = [...$('sBw').options].find(o => Math.abs(+o.value - s.bw) < 0.05);
+  if (bwOpt) $('sBw').value = bwOpt.value; else { const o = new Option(s.bw, s.bw); $('sBw').add(o); $('sBw').value = s.bw; }
+  $('sSf').value = s.sf; $('sCr').value = s.cr; $('sTx').value = s.tx; $('sTx').max = s.maxTx; $('sTxMax').textContent = '(máx. ' + s.maxTx + ')';
+  $('sManual').value = s.manualAdd ? 1 : 0; $('sMulti').value = s.multiAcks ? 1 : 0; $('sLocPol').value = s.locPolicy ? 1 : 0;
+  $('sTelBase').value = s.telBase; $('sTelLoc').value = s.telLoc; $('sTelEnv').value = s.telEnv;
+  if (S.dev?.pin) $('sPin').value = S.dev.pin;
+  const p = [...$('sPreset').options].find(o => { if (!o.value) return false; const [f,b,sf,cr] = o.value.split(',').map(Number); return Math.abs(f - s.freq) < 0.0015 && Math.abs(b - s.bw) < 0.05 && sf === s.sf && cr === s.cr; });
+  $('sPreset').value = p ? p.value : '';
+}
+
+/* ------------------------------ Registro ------------------------------ */
+const logLines = [];
+function logFrame(dir, f){
+  const name = CODE_NAMES[(dir === 'tx' ? 't' : 'r') + f[0]] || ('0x' + f[0].toString(16));
+  logLines.push({ dir, t: new Date(), name, hex: hex(f) });
+  if (logLines.length > 400) logLines.shift();
+  if (isTab('log')) renderLog();
+}
+function renderLog(){
+  const showHex = $('logHex').checked;
+  $('log').innerHTML = logLines.slice().reverse().map(l =>
+    '<div class="' + l.dir + '">' + l.t.toLocaleTimeString('es-ES') + ' ' + (l.dir === 'tx' ? '→' : '←') + ' ' + esc(l.name) + (showHex ? ' <span class="muted">' + l.hex + '</span>' : '') + '</div>').join('');
+}
+
+/* --------------------------- Persistencia --------------------------- */
+function loadStore(){
+  S.storeKey = 'meshcore_web_' + S.self.pubHex.slice(0, 16);
+  try { const d = JSON.parse(localStorage.getItem(S.storeKey) || '{}'); S.convs = d.convs || {}; S.unread = d.unread || {}; S.active = d.active || null; }
+  catch { S.convs = {}; S.unread = {}; }
+  for (const arr of Object.values(S.convs)) for (const m of arr) if (m.status === 'enviando' || m.status === 'enviado') m.status = 'sin confirmar';
+}
+let saveTimer = null;
+function flushStore(){
+  clearTimeout(saveTimer);
+  if (!S.storeKey) return;
+  try { localStorage.setItem(S.storeKey, JSON.stringify({ convs: S.convs, unread: S.unread, active: S.active })); } catch {}
+}
+function saveStore(){
+  if (!S.storeKey) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem(S.storeKey, JSON.stringify({ convs: S.convs, unread: S.unread, active: S.active })); } catch (e) { console.warn('No se pudo guardar', e); } }, 300);
+}
+
+/* ------------------------------ UI util ------------------------------ */
+function toast(msg, kind = ''){
+  const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = msg;
+  $('toasts').appendChild(d); setTimeout(() => d.remove(), kind === 'err' ? 7000 : 4000);
+}
+function openDlg(html){ $('dlgBody').innerHTML = html; $('dlg').showModal(); }
+function showCard(title, uri){
+  openDlg('<h2>' + esc(title) + '</h2><p class="muted">Comparte este texto; la otra persona puede pegarlo en «Importar tarjeta».</p><textarea class="mono" rows="5" readonly id="cardTxt">' + esc(uri) + '</textarea><div class="row" style="margin-top:8px"><button id="cardCopy">📋 Copiar</button></div>');
+  $('cardCopy').onclick = () => { navigator.clipboard.writeText(uri).then(() => toast('Copiado')); };
+}
+function notify(title, body){
+  if (document.hasFocus()) return;
+  try { if (Notification.permission === 'granted') new Notification(title, { body }); } catch {}
+}
+function isTab(t){ return $('tab-' + t).classList.contains('active'); }
+function showTab(t){
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === (t === 'chat' ? 'contacts' : t)));
+  if (t === 'map') showMap();
+  $('btnHome').classList.toggle('active', t === 'home');
+  if (t === 'contacts') renderContacts();
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + t));
+  if (t === 'log') renderLog();
+  if (t === 'channels' && S.chView != null && !$('chChatView').hidden) { delete S.unread['ch:' + S.chView]; renderConvs(); }
+  else renderNavChannels();
+  if (t === 'chat' && S.active) { delete S.unread[S.active]; renderConvs(); renderMsgs(); }
+}
+let timers = [];
+function startTimers(){
+  timers.push(setInterval(() => refreshBatt().catch(() => {}), 60000));
+  timers.push(setInterval(() => syncMessages(), 30000)); // red de seguridad por si se pierde un aviso
+  timers.push(setInterval(() => { if (isTab('contacts')) renderContacts(); }, 30000));
+}
+function stopTimers(){ timers.forEach(clearInterval); timers = []; }
+
+async function sha256(bytes){ return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); }
+
+/* ------------------------------ Eventos ------------------------------ */
+$('btnSerial').onclick = () => connKind ? toast($('connText').textContent) : connect('serial');
+$('btnBle').onclick = () => connKind ? toast($('connText').textContent) : pickBle();
+$('btnDisc').onclick = disconnect;
+$('nav').onclick = e => {
+  if (e.target.closest('[data-navadd]')) return openChannelEditor(null);
+  const sub = e.target.closest('[data-navch]');
+  if (sub) return openChannelView(+sub.dataset.navch);
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab === 'channels') { toggleNavChannels(); return; }   // solo despliega/pliega
+  if (e.target.closest('[data-navadd]')) return;
+  showTab(b.dataset.tab);
+};
+
+$('qAdvZero').onclick = () => act(() => simple(new W().u8(CMD.SEND_ADVERT).u8(0).out(), [RESP.OK]), 'Anuncio zero-hop enviado');
+$('qAdvFlood').onclick = () => act(() => simple(new W().u8(CMD.SEND_ADVERT).u8(1).out(), [RESP.OK]), 'Anuncio flood enviado');
+$('qSync').onclick = () => act(syncMessages, 'Mensajes sincronizados');
+$('qTime').onclick = () => act(setTime, 'Hora sincronizada con este ordenador');
+$('qRefresh').onclick = () => act(async () => { await refreshSelf(); await loadContacts(); await loadChannels(); await refreshBatt(); await syncMessages(); }, 'Datos actualizados');
+
+$('convs').onclick = e => { const c = e.target.closest('[data-conv]'); if (c) openConv(c.dataset.conv); };
+$('paneHead').onclick = e => { if (e.target.id === 'convClear' && S.active && confirm('¿Vaciar el historial local de esta conversación?')) { delete S.convs[S.active]; saveStore(); renderMsgs(); renderConvs(); } };
+$('msgSend').onclick = sendText;
+$('chSend').onclick = sendChannelView;
+// Responder: pone «@[Nombre] » al principio del cuadro de escritura
+function onReply(e){
+  // ver/ocultar rutas: con el botón 📶 o tocando el mensaje (salvo enlaces y otros botones)
+  const rb = e.target.closest('[data-routes]');
+  const bubble = !rb && !e.target.closest('a,button') && e.target.closest('.msg[data-mid]');
+  if (rb || bubble) {
+    const id = rb ? rb.dataset.routes : bubble.dataset.mid;
+    if (!rb && !(bubble.querySelector('[data-routes]'))) return;
+    openRoutes.has(id) ? openRoutes.delete(id) : openRoutes.add(id);
+    const key = e.currentTarget.id === 'chMsgs' ? 'ch:' + S.chView : S.active;
+    fillMsgBox(e.currentTarget, key);
+    return;
+  }
+  const b = e.target.closest('[data-reply]'); if (!b) return;
+  const input = e.currentTarget.id === 'chMsgs' ? $('chInput') : $('msgInput');
+  const tag = '@[' + b.dataset.reply + '] ';
+  input.value = tag + input.value.replace(/^@\[[^\]]*\]\s*/, '');
+  input.focus(); input.setSelectionRange(input.value.length, input.value.length);
+}
+$('chMsgs').addEventListener('click', onReply);
+$('msgs').addEventListener('click', onReply);
+document.querySelectorAll('.mapf').forEach(x => x.addEventListener('change', () => renderMap(false)));
+$('mapFit').onclick = () => renderMap(true);
+$('mapClose').onclick = () => showTab(transport ? 'home' : 'dash');
+$('mapMe').onclick = () => { if (mapObj && S.self && (S.self.lat || S.self.lon)) mapObj.setView([S.self.lat, S.self.lon], 13); else toast('Tu nodo no tiene posición configurada', 'warn'); };
+$('map').addEventListener('click', e => {
+  const c1 = e.target.closest('[data-mapchat]'), c2 = e.target.closest('[data-mapadmin]');
+  if (c1) openConv('c:' + c1.dataset.mapchat);
+  if (c2) { const c = S.contacts.get(c2.dataset.mapadmin); if (c) openAdmin(c); }
+});
+$('chInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChannelView(); } });
+$('chInput').addEventListener('input', updateChCnt);
+$('chHead').addEventListener('click', e => {
+  if (e.target.closest('#chMute') && S.chView != null) {
+    toggleChMute(S.chView); renderChanChat();
+    if (!isChMuted(S.chView)) { lastBeep = 0; beep(); }
+    toast(isChMuted(S.chView) ? 'Sonido desactivado en este canal' : 'Sonido activado en este canal');
+    return;
+  }
+  if (e.target.closest('#chClear') && S.chView != null) {
+    const key = 'ch:' + S.chView;
+    if (!confirm('¿Borrar todos los mensajes de «' + channelName(S.chView) + '» guardados en este dispositivo?')) return;
+    delete S.convs[key]; delete S.unread[key]; saveStore(); renderChanChat(); renderConvs(); toast('Historial del canal vaciado');
+  }
+});
+$('chHead').onclick = e => {
+  const ed = e.target.closest('[data-chedit]'); if (ed) openChannelEditor(+ed.dataset.chedit);
+};
+$('msgInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendText(); } });
+$('msgInput').addEventListener('input', updateCnt);
+
+['cSearch','cType','cSort'].forEach(id => $(id).addEventListener('input', renderContacts));
+$('cReload').onclick = () => act(loadContacts, 'Contactos recargados');
+$('cBody').onclick = e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const c = S.contacts.get(b.parentElement.dataset.pk); if (c) contactActions[b.dataset.a](c);
+};
+$('pendingAll').onclick = async () => { for (const pk of [...S.pending.keys()]) await addPending(pk); };
+$('pendingNone').onclick = () => { S.pending.clear(); renderPending(); };
+$('pendingList').onclick = e => {
+  const a = e.target.closest('[data-add]'), i = e.target.closest('[data-ign]');
+  if (a) addPending(a.dataset.add);
+  if (i) { S.pending.delete(i.dataset.ign); renderPending(); }
+  const bk = e.target.closest('[data-pblock]'); if (bk) { const c = S.pending.get(bk.dataset.pblock); if (c) askBlock(c); }
+};
+$('cImport').onclick = () => {
+  const s = prompt('Pega la tarjeta de contacto (meshcore://… o hexadecimal):'); if (!s) return;
+  act(async () => { const b = unhex(s.trim()); if (b.length < 32) throw new Error('Tarjeta no válida'); await simple(new W().u8(CMD.IMPORT_CONTACT).bytes(b).out(), [RESP.OK]); await loadContacts(); }, 'Contacto importado');
+};
+
+// Canales
+$('chCancel').onclick = () => $('chDlg').close();
+$('chDelete').onclick = () => {
+  const c = S.channels.find(x => x.idx == $('chIdx').value); if (!c) return;
+  if (!confirm('¿Borrar el canal «' + c.name + '»?')) return;
+  $('chDlg').close();
+  act(async () => { await simple(new W().u8(CMD.SET_CHANNEL).u8(c.idx).fixed('', 32).bytes(new Uint8Array(16)).out(), [RESP.OK]); await loadChannels(); }, 'Canal borrado');
+};
+$('chPublic').onclick =() => { $('chName').value = 'Public'; $('chKey').value = PUBLIC_KEY_HEX; };
+$('chRandom').onclick = () => { $('chKey').value = hex(crypto.getRandomValues(new Uint8Array(16))); };
+$('chName').addEventListener('input', async () => {
+  const n = $('chName').value.trim();
+  if (n.startsWith('#') && n.length > 1) $('chKey').value = hex((await sha256(enc.encode(n))).slice(0, 16));
+});
+$('chSave').onclick = () => act(async () => {
+  const idx = +$('chIdx').value, name = $('chName').value.trim();
+  if (!name) throw new Error('Pon un nombre al canal');
+  let key = $('chKey').value.trim();
+  if (!key) key = name.startsWith('#') ? hex((await sha256(enc.encode(name))).slice(0, 16)) : hex(crypto.getRandomValues(new Uint8Array(16)));
+  const secret = unhex(key);
+  if (secret.length !== 16) throw new Error('La clave debe tener 32 caracteres hexadecimales');
+  if (secret.every(x => x === 0)) throw new Error('No uses una clave de ceros');
+  await simple(new W().u8(CMD.SET_CHANNEL).u8(idx).fixed(name, 32).bytes(secret).out(), [RESP.OK]);
+  $('chName').value = ''; $('chKey').value = ''; $('chDlg').close();
+  await loadChannels();
+}, 'Canal guardado');
+
+// Configuración
+const TEL_OPTS = '<option value="0">Denegar</option><option value="1">Según contacto</option><option value="2">Permitir a todos</option>';
+['sTelBase','sTelLoc','sTelEnv'].forEach(id => $(id).innerHTML = TEL_OPTS);
+$('sPreset').onchange = () => { const v = $('sPreset').value; if (!v) return; const [f,b,sf,cr] = v.split(','); $('sFreq').value = (+f).toFixed(3); $('sBw').value = b; $('sSf').value = sf; $('sCr').value = cr; };
+$('sNameSave').onclick = () => act(async () => { const n = $('sName').value.trim(); if (!n) throw new Error('El nombre no puede estar vacío'); await simple(new W().u8(CMD.SET_NAME).str(n).out(), [RESP.OK]); await refreshSelf(); setConn('on', 'Conectado por ' + transport.label + ' · ' + S.self.name); }, 'Nombre guardado. Envía un anuncio para que los demás lo vean.');
+$('sLocSave').onclick = () => act(async () => {
+  const lat = parseFloat($('sLat').value), lon = parseFloat($('sLon').value);
+  if (isNaN(lat) || isNaN(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error('Coordenadas no válidas');
+  await simple(new W().u8(CMD.SET_LATLON).i32(Math.round(lat * 1e6)).i32(Math.round(lon * 1e6)).out(), [RESP.OK]); await refreshSelf();
+}, 'Posición guardada');
+$('sLocClear').onclick = () => act(async () => { await simple(new W().u8(CMD.SET_LATLON).i32(0).i32(0).out(), [RESP.OK]); await refreshSelf(); }, 'Posición borrada');
+$('sLocGeo').onclick = () => {
+  if (!navigator.geolocation) return toast('Geolocalización no disponible', 'err');
+  navigator.geolocation.getCurrentPosition(p => { $('sLat').value = p.coords.latitude.toFixed(6); $('sLon').value = p.coords.longitude.toFixed(6); toast('Ubicación obtenida; pulsa «Guardar posición»'); },
+    e => toast('No se pudo obtener la ubicación: ' + e.message, 'err'), { enableHighAccuracy: true, timeout: 15000 });
+};
+$('sRadioSave').onclick = () => {
+  const f = parseFloat($('sFreq').value), bw = parseFloat($('sBw').value), sf = +$('sSf').value, cr = +$('sCr').value;
+  if (!(f > 100 && f < 1100)) return toast('Frecuencia no válida', 'err');
+  if (!confirm('Cambiar la radio a ' + f.toFixed(3) + ' MHz, BW ' + bw + ' kHz, SF' + sf + ', CR' + cr + '.\nSi no coincide con tu malla dejarás de comunicarte con ella. ¿Continuar?')) return;
+  act(async () => { await simple(new W().u8(CMD.SET_RADIO).u32(Math.round(f * 1000)).u32(Math.round(bw * 1000)).u8(sf).u8(cr).out(), [RESP.OK]); await refreshSelf(); },
+    'Radio guardada. Si no se aplica de inmediato, reinicia el nodo.');
+};
+$('sTxSave').onclick = () => act(async () => { const v = +$('sTx').value; if (!(v >= 1 && v <= (S.self.maxTx || 30))) throw new Error('Potencia fuera de rango'); await simple(new W().u8(CMD.SET_TX_POWER).u8(v).out(), [RESP.OK]); await refreshSelf(); }, 'Potencia guardada');
+$('sOtherSave').onclick = () => act(async () => {
+  const tel = (+$('sTelEnv').value << 4) | (+$('sTelLoc').value << 2) | +$('sTelBase').value;
+  await simple(new W().u8(CMD.SET_OTHER).u8(+$('sManual').value).u8(tel).u8(+$('sLocPol').value).u8(+$('sMulti').value).out(), [RESP.OK]);
+  await refreshSelf();
+}, 'Comportamiento guardado');
+$('sPinSave').onclick = () => act(async () => { const p = +$('sPin').value; if (!(p >= 100000 && p <= 999999)) throw new Error('El PIN debe tener 6 dígitos'); await simple(new W().u8(CMD.SET_PIN).u32(p).out(), [RESP.OK]); if (S.dev) S.dev.pin = p; }, 'PIN guardado (se aplica tras reiniciar)');
+$('sExport').onclick = () => act(async () => { const f = await simple(new W().u8(CMD.EXPORT_CONTACT).out(), [RESP.EXPORT_CONTACT]); const uri = 'meshcore://' + hex(f.slice(1)); $('sCard').hidden = false; $('sCard').value = uri; showCard('Mi tarjeta de contacto', uri); });
+$('sTimeGet').onclick = () => act(async () => { const f = await simple(new W().u8(CMD.GET_TIME).out(), [RESP.CURR_TIME]); const t = new R(f, 1).u32(); toast('Hora del nodo: ' + new Date(t * 1000).toLocaleString('es-ES') + ' (desfase ' + (t - now()) + ' s)'); });
+$('sReboot').onclick = async () => {
+  if (!confirm('¿Reiniciar el nodo? Se cortará la conexión.')) return;
+  try { const p = new W().u8(CMD.REBOOT).str('reboot').out(); logFrame('tx', p); await transport.send(p); } catch {}
+  setTimeout(() => disconnect(), 500); toast('Reiniciando el nodo…');
+};
+
+// Registro
+$('logHex').onchange = renderLog;
+$('logClear').onclick = () => { logLines.length = 0; renderLog(); };
+$('logExportMsgs').onclick = () => {
+  const blob = new Blob([JSON.stringify({ node: S.self?.name, pub: S.self?.pubHex, exported: new Date().toISOString(), conversations: S.convs }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'meshcore-mensajes-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('dlgClose').onclick = () => $('dlg').close();
+window.addEventListener('focus', () => {
+  for (const k of Object.keys(S.unread)) if (isViewing(k)) { delete S.unread[k]; renderConvs(); refreshMsgViews(k); saveStore(); }
+});
+
+// Bloqueados y repetidores
+$('blockedToggle').onclick = () => { const l = $('blockedList'); l.hidden = !l.hidden; $('blockedToggle').textContent = l.hidden ? 'Mostrar' : 'Ocultar'; };
+$('blockedList').onclick = e => { const b = e.target.closest('[data-unblock]'); if (b) unblock(b.dataset.unblock); };
+$('aSearch').addEventListener('focus', () => { $('aSearch').select(); });
+$('aSearch').addEventListener('input', () => { comboHl = 0; renderCombo(); });
+$('aSearch').addEventListener('keydown', e => {
+  const items = [...$('aResults').querySelectorAll('[data-pick]')];
+  if (e.key === 'ArrowDown') { comboHl = Math.min(comboHl + 1, items.length - 1); renderCombo(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { comboHl = Math.max(comboHl - 1, 0); renderCombo(); e.preventDefault(); }
+  else if (e.key === 'Enter' && items[comboHl]) { pickAdmin(items[comboHl].dataset.pick); $('aPw').focus(); }
+  else if (e.key === 'Escape') { $('aResults').hidden = true; }
+});
+$('aResults').addEventListener('mousedown', e => { const d = e.target.closest('[data-pick]'); if (d) { e.preventDefault(); pickAdmin(d.dataset.pick); } });
+$('aSearch').addEventListener('blur', () => setTimeout(() => { $('aResults').hidden = true; const c = adminContact(); $('aSearch').value = c ? c.name : ''; }, 150));
+$('aConfig').addEventListener('change', e => {
+  if (e.target.id !== 'rr_preset' || !e.target.value) return;
+  const [f, bw, sf, cr] = e.target.value.split(','); $('rr_freq').value = (+f).toFixed(3); $('rr_bw').value = bw; $('rr_sf').value = sf; $('rr_cr').value = cr;
+});
+$('aLogin').onclick = adminLogin;
+$('aFav').onclick = toggleFav;
+$('aFavs').onclick = e => { const b = e.target.closest('[data-fav]'); if (b) pickAdmin(b.dataset.fav); };
+$('aPw').addEventListener('keydown', e => { if (e.key === 'Enter') adminLogin(); });
+$('aStatusBtn').onclick = adminStatus;
+$('aReadAll').onclick = adminReadAll;
+$('aConfig').onclick = e => {
+  const s = e.target.closest('[data-rset]'), c = e.target.closest('[data-rcmd]');
+  if (s) adminSet(s.dataset.rset); if (c) adminCmd(c.dataset.rcmd);
+};
+$('aChips').onclick = e => { const b = e.target.closest('[data-chip]'); if (b) { $('aCmd').value = b.dataset.chip; sendConsole(); } };
+function sendConsole(){
+  const t = $('aCmd').value.trim(); if (!t) return;
+  const c = needAdmin(); if (!c) return;
+  $('aCmd').value = '';
+  cli(c, t, { noReply: /^reboot\b/.test(t) }).catch(() => {});
+}
+$('aCmdSend').onclick = sendConsole;
+$('aCmd').addEventListener('keydown', e => { if (e.key === 'Enter') sendConsole(); });
+
+// Menú lateral en el móvil
+function closeNav(){ $('nav').classList.remove('open'); $('navBackdrop').hidden = true; }
+function onChannelTile(e){
+  const o = e.target.closest('[data-opench]'); if (o) return openChannelView(+o.dataset.opench);
+  if (e.target.closest('[data-allch]')) { showTab('channels'); showChannelList(); return; }
+  if (e.target.closest('[data-addch]')) openChannelEditor(null);
+}
+$('homeChannels').onclick = onChannelTile;
+$('allChannels').onclick = onChannelTile;
+$('tiles').onclick = e => {
+  if (e.target.closest('[data-allch]')) return onChannelTile(e);
+  const t = e.target.closest('[data-go]'); if (!t) return;
+  if (t.dataset.go === 'channels') {   // los canales se eligen en el menú: se abre con la lista desplegada
+    toggleNavChannels(true);
+    if (matchMedia('(max-width:760px)').matches) { $('nav').classList.add('open'); $('navBackdrop').hidden = false; }
+    return;
+  }
+  showTab(t.dataset.go);
+};
+document.querySelector('header .logo').addEventListener('click', () => { if (transport) showTab('home'); });
+$('btnHome').onclick = () => showTab(transport ? 'home' : 'dash');
+$('btnMenu').onclick = () => { const o = !$('nav').classList.contains('open'); $('nav').classList.toggle('open', o); $('navBackdrop').hidden = !o; };
+$('navBackdrop').onclick = closeNav;
+$('nav').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (e.target.closest('[data-navch],[data-navadd]') || (b && b.dataset.tab !== 'channels')) closeNav();   // «Canales» solo despliega
+});
+
+/* ------------------------------ Arranque ------------------------------ */
+(function boot(){
+  const ser = 'serial' in navigator, ble = 'bluetooth' in navigator;
+  $('btnSerial').disabled = !ser; $('btnBle').disabled = !ble;
+  const notes = [];
+  if (!window.isSecureContext) notes.push('⚠ Abre la web desde una dirección HTTPS para poder conectar.');
+  const ok = ser && ble ? '✔ Soporta USB y Bluetooth' : ble ? '✔ Soporta Bluetooth' : ser ? '✔ Soporta USB' : '⚠ Este navegador no permite conectar. Usa Chrome.';
+  $('compat').innerHTML = esc(ok) + (notes.length ? '<br><span class="muted">' + notes.map(esc).join('<br>') + '</span>' : '');
+  try { if ('Notification' in window && Notification.permission === 'default') document.addEventListener('click', () => Notification.requestPermission(), { once: true }); } catch {}
+  if (matchMedia('(max-width:760px)').matches) { $('chInput').placeholder = 'Escribe en el canal…'; $('msgInput').placeholder = 'Escribe un mensaje…'; }
+  buildAdminConfig(); renderBlocked(); renderAdminSelect();
+  setEnabled(false); updateCnt(); renderMsgs();
+})();
+</script>
+</body>
+</html>
