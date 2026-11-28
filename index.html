@@ -61,7 +61,6 @@ main{flex:1;overflow:auto;padding:18px}
 section{display:none}
 section.active{display:block}
 
-/* Chat */
 .chat{display:flex;height:calc(100vh - 92px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
 #tab-chat .convs{display:none}
 .convs{width:260px;border-right:1px solid var(--line);overflow:auto}
@@ -169,7 +168,7 @@ dialog::backdrop{background:#000a}
 nav#nav,#navBackdrop{display:none !important}
 .homebtn{background:var(--panel2);white-space:nowrap}
 .homebtn.active{border-color:var(--acc);color:var(--acc)}
-/* ======================= Móvil ======================= */
+
 .menu-btn,.mob,.mobonly,td.cmeta{display:none}
 @media (max-width:760px){
   html,body{font-size:15px}
@@ -199,7 +198,7 @@ nav#nav,#navBackdrop{display:none !important}
   .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   #homeChannels .chtile:nth-child(n+10){display:none}
   .tile{height:104px} .tile b{font-size:32px} .tile span{font-size:13px}
-  /* chats (canales y directos) */
+
   .chat{height:calc(100dvh - 76px);border-radius:8px}
   .pane-h{padding:8px 10px;flex-wrap:wrap}
   .msgs{padding:10px}
@@ -207,7 +206,7 @@ nav#nav,#navBackdrop{display:none !important}
   .composer{padding:8px;gap:6px}
   .composer textarea{height:44px}
   .cnt{min-width:0;font-size:10px}
-  /* contactos en tarjetas:  icono · nombre · ruta  /  último anuncio · posición · clave  /  botones */
+
   #tab-contacts > .row > input, #tab-contacts > .row > select{max-width:none !important;flex:1 1 45%}
   #tab-contacts table, #tab-contacts tbody{display:block;width:100%}
   #tab-contacts thead{display:none}
@@ -226,7 +225,7 @@ nav#nav,#navBackdrop{display:none !important}
   #tab-contacts td.cact .actions .lbl{display:none}
   #tab-contacts td.cact button{min-width:40px;min-height:36px}
   #tab-contacts td[colspan]{flex:1 1 100%}
-  /* mapa, repetidores, configuración */
+
   #map{height:calc(100dvh - 128px)}
   #aConsole{height:220px}
   .settings{padding:2px 12px}
@@ -268,7 +267,6 @@ nav#nav,#navBackdrop{display:none !important}
 </nav>
 <main>
 
-<!-- PANEL -->
 <section id="tab-home">
   <h3 style="margin:0 0 10px">Canales</h3>
   <div class="tiles" id="homeChannels"></div>
@@ -286,7 +284,7 @@ nav#nav,#navBackdrop{display:none !important}
 <section id="tab-dash" class="active">
   <div id="welcome" class="welcome card" style="text-align:center">
     <h2 style="font-size:22px;margin-bottom:8px">MMG <span style="color:var(--acc)">AC4VK</span> V1.0 CLIENTE</h2>
-    <p class="muted" style="margin:0 0 6px">Solo usar con Chrome en todos los dispositivos.</p>
+    <p class="muted" style="margin:0 0 6px">Solo recomendado para Chrome en todos los dispositivos.</p>
     <p id="compat" style="margin:0"></p>
   </div>
   <div id="dash" hidden>
@@ -323,7 +321,6 @@ nav#nav,#navBackdrop{display:none !important}
   </div>
 </section>
 
-<!-- CHAT -->
 <section id="tab-chat">
   <div class="chat">
     <div class="convs" id="convs"></div>
@@ -339,7 +336,6 @@ nav#nav,#navBackdrop{display:none !important}
   </div>
 </section>
 
-<!-- MAPA -->
 <section id="tab-map">
   <div class="row" style="margin-bottom:10px">
     <label class="row chk" style="margin:0"><input type="checkbox" class="mapf" value="1" checked> 💬 Chat</label>
@@ -354,7 +350,6 @@ nav#nav,#navBackdrop{display:none !important}
   <div id="map"><div class="empty" id="mapMsg">Cargando mapa…</div></div>
 </section>
 
-<!-- CONTACTOS -->
 <section id="tab-contacts">
   <div class="row" style="margin-bottom:12px">
     <input id="cSearch" placeholder="Buscar por nombre o clave…" style="max-width:280px">
@@ -389,7 +384,6 @@ nav#nav,#navBackdrop{display:none !important}
   </div>
 </section>
 
-<!-- CANALES -->
 <section id="tab-channels">
   <div id="chChatView" class="chat" hidden>
     <div class="pane">
@@ -421,7 +415,6 @@ nav#nav,#navBackdrop{display:none !important}
   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="danger" id="chDelete" style="margin-right:auto">🗑 Borrar canal</button><button id="chCancel">Cancelar</button><button class="pri" id="chSave">Guardar canal</button></div>
 </dialog>
 
-<!-- CONFIGURACIÓN -->
 <section id="tab-settings">
   <div class="card settings">
     <div class="setrow">
@@ -480,6 +473,49 @@ nav#nav,#navBackdrop{display:none !important}
         <button class="pri" id="sOtherSave">Guardar</button>
       </div>
     </div>
+    <div class="setrow" id="rowNet">
+      <div class="sethead"><h4>Red y rutas</h4><p>Tamaño del ID por salto en tus mensajes flood. Mantén 1 byte mientras haya repetidores con firmware anterior a 1.14 en tu zona.</p><p class="muted adv-na" hidden>No disponible en el firmware de tu nodo.</p></div>
+      <div class="fields">
+        <div class="field w2"><label>Tamaño de ID de ruta</label><select id="sPhm"><option value="0">1 byte (recomendado)</option><option value="1">2 bytes</option><option value="2">3 bytes</option></select></div>
+        <button class="pri" id="sPhmSave">Guardar</button>
+      </div>
+    </div>
+    <div class="setrow" id="rowTuning">
+      <div class="sethead"><h4>Ajustes finos de radio</h4><p>Retardo de recepción (0 = desactivado) y factor de tiempo en aire. Cámbialos solo si sabes lo que haces.</p><p class="muted adv-na" hidden>No disponible en el firmware de tu nodo.</p></div>
+      <div class="fields">
+        <div class="field sm"><label>Retardo RX (s)</label><input id="sRxd" inputmode="decimal"></div>
+        <div class="field sm"><label>Factor airtime</label><input id="sAf" inputmode="decimal"></div>
+        <button class="pri" id="sTuningSave">Guardar</button>
+      </div>
+    </div>
+    <div class="setrow" id="rowRepeat">
+      <div class="sethead"><h4>Repetición (modo off-grid)</h4><p>Tu nodo reenvía paquetes como un repetidor. Solo está permitido en ciertas frecuencias.</p><p class="muted adv-na" hidden>No disponible en el firmware de tu nodo.</p></div>
+      <div class="fields">
+        <div class="field"><label>Repetir paquetes</label><select id="sRepeat"><option value="0">No</option><option value="1">Sí</option></select></div>
+        <button class="pri" id="sRepeatSave">Guardar</button>
+        <div class="field w4" style="max-width:none"><span class="muted" id="sRepeatInfo" style="font-size:12px"></span></div>
+      </div>
+    </div>
+    <div class="setrow" id="rowScope">
+      <div class="sethead"><h4>Región por defecto</h4><p>Tus mensajes flood solo los reenviarán los repetidores que tengan esta región. Vacío = sin región (llega a todos).</p><p class="muted adv-na" hidden>No disponible en el firmware de tu nodo.</p></div>
+      <div class="fields">
+        <div class="field w2"><label>Región</label><input id="sScope" placeholder="#madrid" autocomplete="off"></div>
+        <button class="pri" id="sScopeSave">Guardar</button>
+        <button id="sScopeClear">Quitar región</button>
+      </div>
+    </div>
+    <div class="setrow" id="rowAutoadd">
+      <div class="sethead"><h4>Añadir contactos automáticamente</h4><p>Qué tipos de nodo se guardan solos al recibir su anuncio (cuando «Añadir contactos» está en Automático).</p><p class="muted adv-na" hidden>No disponible en el firmware de tu nodo.</p></div>
+      <div class="fields">
+        <label class="row chk"><input type="checkbox" id="aaChat"> 💬 Chat</label>
+        <label class="row chk"><input type="checkbox" id="aaRep"> 📶 Repetidores</label>
+        <label class="row chk"><input type="checkbox" id="aaRoom"> 🏠 Salas</label>
+        <label class="row chk"><input type="checkbox" id="aaSensor"> 🌡️ Sensores</label>
+        <label class="row chk"><input type="checkbox" id="aaOver"> Sustituir el más antiguo si se llena</label>
+        <div class="field sm"><label>Saltos máx. (0 = sin límite)</label><input id="aaHops" inputmode="numeric"></div>
+        <button class="pri" id="aaSave">Guardar</button>
+      </div>
+    </div>
     <div class="setrow">
       <div class="sethead"><h4>PIN Bluetooth</h4><p>6 dígitos. Se aplica tras reiniciar; tendrás que volver a emparejar.</p></div>
       <div class="fields">
@@ -504,7 +540,6 @@ nav#nav,#navBackdrop{display:none !important}
   </div>
 </section>
 
-<!-- REPETIDORES -->
 <section id="tab-admin">
   <div class="card" style="margin-bottom:12px">
     <div class="fields">
@@ -535,7 +570,6 @@ nav#nav,#navBackdrop{display:none !important}
   </div>
 </section>
 
-<!-- REGISTRO -->
 <section id="tab-log">
   <div class="row" style="margin-bottom:10px">
     <label class="row" style="color:var(--text);font-size:14px;margin:0"><input type="checkbox" id="logHex" checked> Mostrar tramas en hexadecimal</label>
@@ -552,22 +586,20 @@ nav#nav,#navBackdrop{display:none !important}
 
 <script>
 'use strict';
-/* =====================================================================
-   Protocolo companion de MeshCore
-   USB:  app→radio '<' len(u16 LE) payload · radio→app '>' len(u16 LE) payload
-   BLE:  Nordic UART Service, una trama por escritura/notificación
-   ===================================================================== */
+
 const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
-const NUS_RX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // app → radio
-const NUS_TX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // radio → app
+const NUS_RX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_TX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 
 const CMD = {APP_START:1, SEND_TXT:2, SEND_CHAN_TXT:3, GET_CONTACTS:4, GET_TIME:5, SET_TIME:6, SEND_ADVERT:7,
   SET_NAME:8, ADD_UPDATE_CONTACT:9, SYNC_NEXT:10, SET_RADIO:11, SET_TX_POWER:12, RESET_PATH:13, SET_LATLON:14,
   REMOVE_CONTACT:15, SHARE_CONTACT:16, EXPORT_CONTACT:17, IMPORT_CONTACT:18, REBOOT:19, GET_BATT:20,
-  DEVICE_QUERY:22, SEND_LOGIN:26, SEND_STATUS_REQ:27, GET_CHANNEL:31, SET_CHANNEL:32, SET_PIN:37, SET_OTHER:38};
+  DEVICE_QUERY:22, SEND_LOGIN:26, SEND_STATUS_REQ:27, GET_CHANNEL:31, SET_CHANNEL:32, SET_PIN:37, SET_OTHER:38,
+  SET_TUNING:21, GET_TUNING:43, GET_STATS:56, SET_AUTOADD:58, GET_AUTOADD:59, GET_REPEAT_FREQ:60, SET_PATH_HASH:61,
+  SET_DEFAULT_SCOPE:63, GET_DEFAULT_SCOPE:64};
 const RESP = {OK:0, ERR:1, CONTACTS_START:2, CONTACT:3, END_CONTACTS:4, SELF_INFO:5, SENT:6, CONTACT_MSG:7,
   CHANNEL_MSG:8, CURR_TIME:9, NO_MORE_MSGS:10, EXPORT_CONTACT:11, BATT:12, DEVICE_INFO:13, DISABLED:15,
-  CONTACT_MSG_V3:16, CHANNEL_MSG_V3:17, CHANNEL_INFO:18};
+  CONTACT_MSG_V3:16, CHANNEL_MSG_V3:17, CHANNEL_INFO:18, TUNING:23, STATS:24, AUTOADD:25, REPEAT_FREQ:26, DEFAULT_SCOPE:28};
 const PUSH = {ADVERT:0x80, PATH_UPDATED:0x81, SEND_CONFIRMED:0x82, MSG_WAITING:0x83, RAW_DATA:0x84,
   LOGIN_OK:0x85, LOGIN_FAIL:0x86, STATUS:0x87, LOG_RX:0x88, TRACE:0x89, NEW_ADVERT:0x8A, TELEMETRY:0x8B};
 const ERRS = {1:'comando no soportado',2:'no encontrado',3:'tabla llena',4:'estado no válido',5:'error de almacenamiento',6:'argumento no válido'};
@@ -588,7 +620,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const now = () => Math.floor(Date.now()/1000);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-class W { // escritor de bytes (little endian)
+class W {
   constructor(){ this.a = []; }
   u8(v){ this.a.push(v & 255); return this; }
   u16(v){ this.u8(v); this.u8(v >> 8); return this; }
@@ -599,7 +631,7 @@ class W { // escritor de bytes (little endian)
   fixed(s, n){ const b = new Uint8Array(n); b.set(enc.encode(s).slice(0, n-1)); return this.bytes(b); }
   out(){ return Uint8Array.from(this.a); }
 }
-class R { // lector de bytes
+class R {
   constructor(b, o=0){ this.b = b; this.o = o; this.dv = new DataView(b.buffer, b.byteOffset, b.byteLength); }
   left(){ return this.b.length - this.o; }
   u8(){ return this.b[this.o++]; }
@@ -614,7 +646,6 @@ class R { // lector de bytes
   restStr(){ return this.cstr(this.left()); }
 }
 
-/* ---------------------------- Transportes ---------------------------- */
 class SerialTransport {
   get label(){ return 'USB'; }
   async connect(){
@@ -633,7 +664,7 @@ class SerialTransport {
         const nb = new Uint8Array(buf.length + value.length); nb.set(buf); nb.set(value, buf.length); buf = nb;
         buf = this.parse(buf);
       }
-    } catch (e) { /* desconectado */ }
+    } catch (e) {   }
     finally { try { this.reader.releaseLock(); } catch {} if (!this.closing) this.onClose?.(); }
   }
   parse(buf){
@@ -692,7 +723,7 @@ class BleTransport {
   async setup(attempt){
     this.step = 'conectar GATT';      setConn('busy', 'Bluetooth: conectando (intento ' + attempt + ')…'); bleLog(this.step);
     const server = await withTimeout(this.dev.gatt.connect(), 15000, 'el nodo no acepta la conexión');
-    await sleep(300); // algunos sistemas necesitan un respiro antes de descubrir servicios
+    await sleep(300);
     this.step = 'buscar servicio UART'; bleLog(this.step);
     const svc = await withTimeout(server.getPrimaryService(NUS_SERVICE), 10000, 'no se encuentra el servicio');
     this.step = 'leer características'; bleLog(this.step);
@@ -734,7 +765,6 @@ function bleHelp(e){
     '</ul><p class="muted">En la pestaña Registro tienes el detalle de cada intento. En Linux, si persiste: <span class="mono">bluetoothctl remove &lt;MAC&gt;</span>.</p>');
 }
 
-/* ------------------------- Cola de peticiones ------------------------- */
 const SKIP = Symbol('skip'), MORE = Symbol('more');
 let transport = null, inflight = null;
 const queue = [];
@@ -779,32 +809,31 @@ function onFrame(f){
     const it = inflight;
     try {
       const r = it.accept(f);
-      if (r === SKIP) { /* no es para esta petición */ }
+      if (r === SKIP) {   }
       else if (r === MORE) { clearTimeout(it.timer); it.timer = setTimeout(() => finish(it, null, new Error('Sin respuesta del nodo')), it.timeout); return; }
       else { finish(it, r); return; }
     } catch (e) { finish(it, null, e); return; }
   }
 }
 
-/* ------------------------------ Estado ------------------------------ */
 const S = {
   self: null, dev: null, batt: null, contacts: new Map(), channels: [], pending: new Map(),
   convs: {}, unread: {}, active: null, chView: null, ackMap: new Map(), storeKey: null, syncing: false, resync: false
 };
 
-let session = 0; // cambia con cada conexión/desconexión; las cargas de una sesión vieja se descartan
+let session = 0;
 
 function freshState(){
   return { self: null, dev: null, batt: null, contacts: new Map(), channels: [], pending: new Map(),
            convs: {}, unread: {}, active: null, chView: null, ackMap: new Map(), storeKey: null, syncing: false, resync: false };
 }
 function resetState(){
-  flushStore();                                   // guarda el historial del nodo anterior antes de soltarlo
+  flushStore();
   clearTimeout(contactsReloadTimer);
   Object.assign(S, freshState());
   mapAutoFit = true; mapLastCount = -1; if (mapLayer) mapLayer.clearLayers();
   rejectWaiters('Desconectado'); resetAdmin();
-  // limpiar formularios y vistas para que no quede nada del nodo anterior
+
   ['sName','sLat','sLon','sFreq','sTx','sPin','chName','chKey','msgInput'].forEach(id => $(id).value = '');
   $('sCard').hidden = true; $('sCard').value = ''; $('sTxMax').textContent = ''; $('sPreset').value = '';
   ['dName','dBatt','dContacts','dStorage'].forEach(id => $(id).textContent = '—');
@@ -815,12 +844,11 @@ function resetState(){
   renderContacts(); renderChannels(); renderConvs(); renderMsgs(); renderPending(); updateCnt();
 }
 
-/* --------------------------- Conexión / init --------------------------- */
 async function connect(kind, preset){
   if (transport) return;
   const t = kind === 'ble' ? new BleTransport() : new SerialTransport();
   if (preset) t.preset = preset;
-  // Solo se procesan tramas y eventos del transporte activo: nada de restos de una conexión anterior
+
   t.onFrame = f => { if (transport === t) onFrame(f); };
   t.onClose = () => { if (transport === t) onDisconnected('El nodo se ha desconectado'); };
   resetState();
@@ -837,7 +865,7 @@ async function connect(kind, preset){
     showTab('home');
   } catch (e) {
     console.error(e);
-    if (e.name === 'NotFoundError') { /* el usuario cerró el selector */ }
+    if (e.name === 'NotFoundError') {   }
     else if (kind === 'ble') bleHelp(e);
     else toast('No se pudo conectar: ' + e.message, 'err');
     try { await t.disconnect(); } catch {}
@@ -846,8 +874,7 @@ async function connect(kind, preset){
     connKind = null; setConn('', 'Sin conexión');
   }
 }
-// Si Chrome permite ver los nodos autorizados antes (getDevices), se muestra una lista propia:
-// tocar el nodo conecta directamente, sin la ventana de búsqueda de Chrome.
+
 async function pickBle(){
   let devs = [];
   try { if (navigator.bluetooth.getDevices) devs = await navigator.bluetooth.getDevices(); } catch {}
@@ -876,24 +903,25 @@ function onDisconnected(msg){
 }
 
 async function initDevice(){
-  // 1) Versión y capacidades (pedimos protocolo v3 para recibir SNR en los mensajes)
+
   try {
     const f = await simple(new W().u8(CMD.DEVICE_QUERY).u8(3).out(), [RESP.DEVICE_INFO], 30000);
     S.dev = parseDeviceInfo(f);
   } catch (e) { S.dev = { fw: '?', maxChannels: 8 }; }
-  // 2) App start → SELF_INFO
+
   let si;
   try { si = await simple(new W().u8(CMD.APP_START).bytes(new Uint8Array(7)).str('MeshCore Web Local').out(), [RESP.SELF_INFO], 15000); }
   catch (e) { const err = new Error('El nodo no responde a los comandos (' + e.message + ')'); err.bleStep = 'emparejamiento / comandos'; throw err; }
   S.self = parseSelfInfo(si);
   loadStore();
-  // 3) Hora
+
   await setTime().catch(() => {});
-  // 4) Datos
+
   await loadContacts().catch(e => toast('Contactos: ' + e.message, 'err'));
   await loadChannels().catch(e => toast('Canales: ' + e.message, 'err'));
   await refreshBatt().catch(() => {});
   setEnabled(true);
+  await loadAdvanced().catch(() => {});
   renderAll();
   await syncMessages();
 }
@@ -905,6 +933,8 @@ function parseDeviceInfo(f){
     if (r.left() >= 12) d.build = r.cstr(12);
     if (r.left() >= 40) d.model = r.cstr(40);
     if (r.left() >= 20) d.version = r.cstr(20);
+    if (r.left() >= 1) d.repeat = r.u8();
+    if (r.left() >= 1) d.phm = r.u8();
   }
   return d;
 }
@@ -941,7 +971,7 @@ async function loadContacts(){
       await request(new W().u8(CMD.GET_CONTACTS).out(), f => {
         if (f[0] === RESP.CONTACTS_START) { if (f.length >= 5) exp = new R(f, 1).u32(); return MORE; }
         if (f[0] === RESP.CONTACT) {
-          // un paquete cortado (p. ej. justo al conectar por Bluetooth) se descarta sin abortar la carga
+
           try { if (f.length < 148) throw 0; got.push(parseContact(f)); } catch { bad++; }
           return MORE;
         }
@@ -974,7 +1004,7 @@ async function loadChannels(){
     let ch = null, notFound = false;
     for (let attempt = 0; attempt < 3 && !ch && !notFound; attempt++) {
       try {
-        // Solo aceptamos la respuesta de ESTA ranura (descarta respuestas tardías de otra)
+
         const f = await request(new W().u8(CMD.GET_CHANNEL).u8(i).out(), f => {
           if (f[0] === RESP.ERR) { notFound = true; return null; }
           return (f[0] === RESP.CHANNEL_INFO && f[1] === i) ? f : SKIP;
@@ -984,12 +1014,12 @@ async function loadChannels(){
           ch = { idx, name, secret, keyHex: hex(secret), empty: !name && secret.every(x => x === 0) };
         }
       } catch (e) {
-        if (sess !== session || !transport) return; // nos desconectamos a mitad
+        if (sess !== session || !transport) return;
         await sleep(300);
       }
     }
     if (sess !== session) return;
-    if (notFound) break;                       // el nodo no tiene más ranuras
+    if (notFound) break;
     chs.push(ch || { idx: i, name: '', secret: new Uint8Array(16), keyHex: '', empty: true, failed: true });
   }
   for (const c of chs) if (!c.empty) { try { c.hash = (await sha256(c.secret))[0]; } catch {} }
@@ -998,6 +1028,66 @@ async function loadChannels(){
   const failed = chs.filter(c => c.failed).length;
   if (failed) toast('No se pudieron leer ' + failed + ' ranuras de canal. Pulsa «Recargar» en Canales.', 'warn');
 }
+
+function advAvail(rowId, st){
+  if (st === true) st = 'ok'; else if (st === false) st = 'na';
+  const row = $(rowId); if (!row) return;
+  const note = row.querySelector('.adv-na');
+  note.hidden = st === 'ok';
+  note.textContent = st === 'na' ? '⚠ Tu firmware no admite este ajuste.' : '⚠ No se pudo leer el valor actual de tu nodo. Puedes cambiarlo igualmente.';
+  note.style.color = 'var(--warn)';
+  row.querySelectorAll('.fields input, .fields select, .fields button').forEach(x => x.disabled = st === 'na' || !transport);
+}
+const advState = e => /no soportado/i.test(e && e.message || '') ? 'na' : 'unread';
+
+function advSave(rowId, fn, okMsg){
+  return act(async () => {
+    try { await fn(); advAvail(rowId, 'ok'); }
+    catch (e) { if (advState(e) === 'na') advAvail(rowId, 'na'); throw e; }
+  }, okMsg);
+}
+async function scopeKey(name){ const n = name.replace(/^#/, ''); return (await sha256(enc.encode('#' + n))).slice(0, 16); }
+async function loadAdvanced(){
+  const d = S.dev || {};
+
+  const phmOk = d.fw >= 10;
+  advAvail('rowNet', phmOk);
+  if (phmOk && d.phm != null) $('sPhm').value = String(Math.min(d.phm, 2));
+
+  try {
+    const f = await simple(new W().u8(CMD.GET_TUNING).out(), [RESP.TUNING], 4000);
+    const r = new R(f, 1); $('sRxd').value = +(r.u32() / 1000).toFixed(3); $('sAf').value = +(r.u32() / 1000).toFixed(3);
+    advAvail('rowTuning', true);
+  } catch (e) { advAvail('rowTuning', advState(e)); }
+
+  if (d.fw >= 9 && d.repeat != null) {
+    $('sRepeat').value = d.repeat ? '1' : '0'; advAvail('rowRepeat', true);
+    try {
+      const f = await simple(new W().u8(CMD.GET_REPEAT_FREQ).out(), [RESP.REPEAT_FREQ], 4000);
+      const ranges = []; for (let i = 1; i + 8 <= f.length; i += 8) { const r = new R(f, i); ranges.push([r.u32() / 1000, r.u32() / 1000]); }
+      S.repeatRanges = ranges;
+      const fr = S.self ? S.self.freq : 0, inside = ranges.some(([a, b]) => fr >= a && fr <= b);
+      $('sRepeatInfo').textContent = ranges.length
+        ? 'Permitido en: ' + ranges.map(([a, b]) => a.toFixed(3) + '–' + b.toFixed(3) + ' MHz').join(', ') + (inside ? ' · tu frecuencia actual está dentro.' : ' · tu frecuencia actual (' + fr.toFixed(3) + ' MHz) NO está en ese rango.')
+        : 'Tu firmware no permite el modo repetidor en ninguna frecuencia.';
+    } catch { $('sRepeatInfo').textContent = ''; }
+  } else advAvail('rowRepeat', false);
+
+  try {
+    const f = await simple(new W().u8(CMD.GET_DEFAULT_SCOPE).out(), [RESP.DEFAULT_SCOPE], 4000);
+    $('sScope').value = f.length >= 32 ? new R(f, 1).cstr(31) : '';
+    advAvail('rowScope', true);
+  } catch (e) { advAvail('rowScope', advState(e)); }
+
+  try {
+    const f = await simple(new W().u8(CMD.GET_AUTOADD).out(), [RESP.AUTOADD], 4000);
+    const fl = f[1] || 0;
+    $('aaOver').checked = !!(fl & 1); $('aaChat').checked = !!(fl & 2); $('aaRep').checked = !!(fl & 4); $('aaRoom').checked = !!(fl & 8); $('aaSensor').checked = !!(fl & 16);
+    $('aaHops').value = f.length > 2 ? f[2] : 0;
+    advAvail('rowAutoadd', true);
+  } catch (e) { advAvail('rowAutoadd', advState(e)); }
+}
+async function refreshDevInfo(){ try { const f = await simple(new W().u8(CMD.DEVICE_QUERY).u8(3).out(), [RESP.DEVICE_INFO]); S.dev = parseDeviceInfo(f); } catch {} }
 async function refreshBatt(){
   const f = await simple(new W().u8(CMD.GET_BATT).out(), [RESP.BATT]);
   const r = new R(f, 1); S.batt = { mv: r.u16() };
@@ -1005,7 +1095,6 @@ async function refreshBatt(){
   renderDash();
 }
 
-/* ------------------------------ Mensajes ------------------------------ */
 async function syncMessages(){
   if (!transport) return;
   if (S.syncing) { S.resync = true; return; }
@@ -1035,7 +1124,7 @@ function handleIncoming(f){
     let author = null; if (tt === 2 && r.left() >= 4) author = hex(r.bytes(4));
     const text = r.restStr();
     if (blockedByPrefix(prefix) || (author && blockedByPrefix(author))) { blockedDropped++; return; }
-    if (tt === 1) { // respuesta de la consola remota (CLI) de un repetidor/sala
+    if (tt === 1) {
       if (!resolveWaiter('cli', { prefix, text })) { const rc = findByPrefix(prefix); consoleAdd('i', text, rc ? rc.name : prefix); }
       return;
     }
@@ -1061,19 +1150,16 @@ function handleIncoming(f){
     notify((channelName(ch)) + (sender ? ' · ' + sender : ''), text);
   }
 }
-/* ---- Repetidores por los que pasó cada mensaje ----
-   El nodo envía una copia en bruto de cada paquete que oye (LOG_RX): [0x88, SNR×4, RSSI, paquete…].
-   Paquete: cabecera (ruta bits 0-1, tipo bits 2-5) [+4 bytes si ruta con transporte] · longitud de ruta · ruta · carga.
-   Todas las copias de un mismo mensaje comparten la carga; solo cambia la ruta. */
-const pendingEcho = [];   // mensajes de canal recién enviados esperando su eco
-// Texto cifrado = [hora 4][tipo 1]["nombre: texto"] rellenado a bloques de 16; carga = hash canal 1 + MAC 2 + cifrado
+
+const pendingEcho = [];
+
 function watchEcho(m, key, idx, text){
   const ch = S.channels.find(x => x.idx === idx); if (!ch || ch.hash == null || !S.self) return;
   const plain = 5 + enc.encode(S.self.name + ': ' + text).length;
   pendingEcho.push({ m, key, chKey: 'g' + ch.hash.toString(16).padStart(2, '0'), expLen: 3 + Math.ceil(plain / 16) * 16, t: Date.now() });
 }
-const rxLog = [];                 // copias recientes aún sin asociar
-const payloadMsg = new Map();     // carga → mensaje ya asociado (para añadir copias que lleguen después)
+const rxLog = [];
+const payloadMsg = new Map();
 function parseRawPacket(b){
   try {
     let i = 0; const hdr = b[i++]; const route = hdr & 3, ptype = (hdr >> 2) & 15;
@@ -1089,15 +1175,15 @@ function onRxLog(f){
   const snr = new DataView(f.buffer, f.byteOffset).getInt8(1) / 4, rssi = new DataView(f.buffer, f.byteOffset).getInt8(2);
   const p = parseRawPacket(f.slice(3)); if (!p || p.payload.length < 4) return;
   let key = null;
-  if (p.ptype === 5) key = 'g' + hex(p.payload.slice(0, 1));          // mensaje de canal: hash del canal
-  else if (p.ptype === 2) key = 'd' + hex(p.payload.slice(1, 2));     // mensaje directo: hash del remitente
+  if (p.ptype === 5) key = 'g' + hex(p.payload.slice(0, 1));
+  else if (p.ptype === 2) key = 'd' + hex(p.payload.slice(1, 2));
   if (!key) return;
   const ph = hex(p.payload), copy = { path: p.path, snr, rssi };
   const known = payloadMsg.get(ph);
   if (known) { addHeard(known.m, copy); saveStore(); refreshMsgViews(known.key); return; }
   while (pendingEcho.length && Date.now() - pendingEcho[0].t > 30000) pendingEcho.shift();
   const pe = pendingEcho.findIndex(x => x.chKey === key && p.payload.length === x.expLen);
-  if (pe >= 0) {                      // es nuestro propio mensaje reenviado por un repetidor
+  if (pe >= 0) {
     const e = pendingEcho.splice(pe, 1)[0];
     addHeard(e.m, copy); payloadMsg.set(ph, { m: e.m, key: e.key }); saveStore(); refreshMsgViews(e.key); return;
   }
@@ -1112,7 +1198,7 @@ function addHeard(m, copy){
 function attachHeard(m, key, matchKey){
   const cands = rxLog.filter(e => e.key === matchKey);
   if (!cands.length) return;
-  const ph = cands[0].ph;                                   // la más antigua sin asociar (orden de llegada)
+  const ph = cands[0].ph;
   for (let i = rxLog.length - 1; i >= 0; i--) if (rxLog[i].ph === ph) { addHeard(m, rxLog[i].copy); rxLog.splice(i, 1); }
   if (m.heard) m.heard.reverse();
   payloadMsg.set(ph, { m, key });
@@ -1133,14 +1219,13 @@ function heardHtml(m){
   return '<div class="heard">' + lines.join('') + (m.heard.length > 4 ? '<div class="muted">+' + (m.heard.length - 4) + ' rutas más</div>' : '') + '</div>';
 }
 
-/* ---- Sonido por canal ---- */
 const MUTE_KEY = 'mmg_ch_mute';
 let audioCtx = null, lastBeep = 0;
 function chMuteId(i){ const c = S.channels.find(x => x.idx === i); return c ? (c.keyHex || c.name) : String(i); }
 function isChMuted(i){ return !!loadJ(MUTE_KEY, {})[chMuteId(i)]; }
 function toggleChMute(i){ const m = loadJ(MUTE_KEY, {}); const id = chMuteId(i); if (m[id]) delete m[id]; else m[id] = 1; saveJ(MUTE_KEY, m); }
 function unlockAudio(){ try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch {} }
-document.addEventListener('pointerdown', unlockAudio);   // los navegadores solo permiten sonido tras un toque
+document.addEventListener('pointerdown', unlockAudio);
 function beep(){
   if (Date.now() - lastBeep < 1200) return; lastBeep = Date.now();
   try {
@@ -1152,7 +1237,6 @@ function beep(){
   } catch {}
 }
 
-/* ---- Enlaces ---- */
 function linkify(escaped){
   return escaped.replace(/\b((?:https?:\/\/|www\.)[^\s<]+)/gi, (u) => {
     const trail = u.match(/[).,;:!?]+$/); const url = trail ? u.slice(0, -trail[0].length) : u;
@@ -1193,7 +1277,7 @@ async function transmit(key, m){
       await simple(new W().u8(CMD.SEND_CHAN_TXT).u8(0).u8(idx).u32(m.ts).str(m.text).out(), [RESP.OK, RESP.SENT]);
       m.status = 'enviado';
       watchEcho(m, key, idx, m.text);
-      // si en 30 s ningún repetidor lo reenvía, se ofrece reenviar
+
       setTimeout(() => refreshMsgViews(key), 31000);
     } else {
       const c = S.contacts.get(key.slice(2));
@@ -1206,21 +1290,23 @@ async function transmit(key, m){
   } catch (e) { m.status = 'error'; toast('No se pudo enviar: ' + e.message, 'err'); }
   saveStore(); refreshMsgViews(key);
 }
-// ¿Se puede reenviar? Directos: sin confirmar o con error. Canal: con error o sin ningún repetidor en 30 s.
+
 function canResend(key, m){
-  if (m.dir !== 'out' || m.status === 'enviando') return false;
+  if (m.dir !== 'out' || m.status === 'enviando' || !transport) return false;
+  const isCh = key.startsWith('ch:'), age = Date.now() - (m.sentAt || m.ts * 1000);
+  if (age > (isCh ? 15 * 60000 : 24 * 3600000)) return false;
+  if (isCh && m.heard && m.heard.length) return false;
   if (m.status === 'error' || m.status === 'sin confirmar') return true;
-  return key.startsWith('ch:') && m.status === 'enviado' && !(m.heard && m.heard.length) && m.sentAt && Date.now() - m.sentAt > 30000;
+  return isCh && m.status === 'enviado' && age > 30000;
 }
 async function resendMsg(key, id){
   const m = (S.convs[key] || []).find(x => msgId(x) === id); if (!m || !transport) return;
   delete m.heard;
-  if (key.startsWith('ch:')) m.ts = nextTs();            // canal: paquete nuevo (los repetidores descartan el repetido)
-  else m.attempt = Math.min((m.attempt || 0) + 1, 3);     // directo: misma hora y nº de intento (el destinatario no lo duplica)
+  if (key.startsWith('ch:')) m.ts = nextTs();
+  else m.attempt = Math.min((m.attempt || 0) + 1, 3);
   await transmit(key, m);
 }
 
-/* ------------------------------ Push ------------------------------ */
 let contactsReloadTimer = null;
 function scheduleContactsReload(){ clearTimeout(contactsReloadTimer); contactsReloadTimer = setTimeout(() => loadContacts().catch(() => {}), 1500); }
 function handlePush(f){
@@ -1253,7 +1339,7 @@ function handlePush(f){
       break;
     }
     case PUSH.LOG_RX: onRxLog(f); break;
-    default: break; // RAW, TRACE, TELEMETRY: solo registro
+    default: break;
   }
 }
 function parseStatus(f){
@@ -1275,7 +1361,6 @@ function parseStatus(f){
 }
 function kvHtml(rows){ return '<div class="kv">' + rows.map(([k,v]) => '<div>' + esc(k) + '</div><div>' + esc(v) + '</div>').join('') + '</div>'; }
 
-/* --------------------------- Acciones contacto --------------------------- */
 async function act(fn, okMsg){
   try { await fn(); if (okMsg) toast(okMsg); } catch (e) { toast(e.message, 'err'); }
 }
@@ -1292,7 +1377,7 @@ const contactActions = {
   status: c => { openAdmin(c); adminStatus(); },
   block: c => askBlock(c),
 };
-// Borra en el nodo y quita de la lista en cuanto el nodo confirma (sin esperar a recargar todo)
+
 async function removeContacts(list){
   let ok = 0, fail = 0;
   for (const c of list) {
@@ -1317,9 +1402,6 @@ async function addPending(pubHex){
   }, 'Contacto añadido');
 }
 
-/* --------------------------- Esperas asíncronas ---------------------------
-   Respuestas que no llegan como respuesta directa al comando, sino más tarde
-   desde la malla (login, estado, respuestas de consola remota). */
 const waiters = new Set();
 function waitFor(kind, match, ms, errMsg){
   return new Promise((res, rej) => {
@@ -1334,12 +1416,9 @@ function resolveWaiter(kind, data){
 }
 function rejectWaiters(msg){ for (const w of waiters) { clearTimeout(w.t); w.rej(new Error(msg)); } waiters.clear(); }
 
-// Los repetidores descartan mensajes cuya marca de tiempo no sea mayor que la anterior
 let lastTxTs = 0;
 function nextTs(){ lastTxTs = Math.max(now(), lastTxTs + 1); return lastTxTs; }
 
-/* ------------------------------ Bloqueo ------------------------------
-   Lista local (en este navegador, común a todos tus nodos). */
 const BLOCK_KEY = 'meshcore_web_blocked';
 let blocked = {}; try { blocked = JSON.parse(localStorage.getItem(BLOCK_KEY) || '{}'); } catch {}
 let blockedDropped = 0;
@@ -1388,11 +1467,9 @@ function renderBlocked(){
     '<button class="sm" data-unblock="' + pk + '">Desbloquear</button></div>').join('');
 }
 
-/* ------------------------ Administración remota ------------------------
-   Login + petición de estado (protocolo binario) y configuración mediante
-   la consola CLI del repetidor (mensajes de texto de tipo CLI). */
 const RPW_KEY = 'meshcore_web_rpw';
 const NUM = /^-?\d+(\.\d+)?$/;
+const ONOFF = /^(on|off)\b/i;
 const RPT_SCHEMA = [
   { group: 'Identidad', desc: 'Nombre, posición e información del propietario.', items: [
     { k: 'name', label: 'Nombre', get: 'get name', set: v => 'set name ' + v, cls: 'w3' },
@@ -1403,27 +1480,55 @@ const RPT_SCHEMA = [
   { group: 'Radio', desc: 'Si no coincide con la malla perderás el acceso remoto al repetidor. Requiere reiniciarlo.', items: [
     { k: 'radio', custom: 'radio', get: 'get radio', set: v => 'set radio ' + v, expect: /-?\d+(\.\d+)?\s*,\s*\d+(\.\d+)?\s*,\s*\d+\s*,\s*\d+/,
       confirm: 'Cambiar la radio del repetidor puede dejarlo inaccesible si no coincide con la malla. ¿Continuar?' },
-    { k: 'tx', label: 'Potencia TX (dBm)', get: 'get tx', set: v => 'set tx ' + v, expect: NUM, cls: 'sm' },
+    { k: 'tx', label: 'Potencia TX (dBm, 1-22)', get: 'get tx', set: v => 'set tx ' + v, expect: NUM, cls: 'sm' },
+    { k: 'radio.rxgain', label: 'Ganancia RX extra (v1.14.1+)', get: 'get radio.rxgain', set: v => 'set radio.rxgain ' + v, opts: ['on', 'off'], expect: ONOFF },
   ]},
-  { group: 'Reenvío', desc: 'Cómo retransmite paquetes. Los retardos evitan colisiones donde hay muchos repetidores.', items: [
-    { k: 'repeat', label: 'Repetir paquetes', get: 'get repeat', set: v => 'set repeat ' + v, opts: ['on', 'off'], expect: /^(on|off)\b/i },
+  { group: 'Repetición y rutas', desc: 'Cómo retransmite paquetes. Los retardos evitan colisiones donde hay muchos repetidores.', items: [
+    { k: 'repeat', label: 'Repetir paquetes', get: 'get repeat', set: v => 'set repeat ' + v, opts: ['on', 'off'], expect: ONOFF },
+    { k: 'path.hash.mode', label: 'Tamaño de ID en sus anuncios (v1.14+)', get: 'get path.hash.mode', set: v => 'set path.hash.mode ' + v, cls: 'w2', opts: [['0', '1 byte · máx. 64 saltos'], ['1', '2 bytes · máx. 32 saltos'], ['2', '3 bytes · máx. 21 saltos']], expect: /^[0-3]\b/,
+      confirm: 'Los repetidores con firmware 1.13 o anterior descartan los paquetes con IDs de 2 o 3 bytes. ¿Continuar?' },
+    { k: 'loop.detect', label: 'Detección de bucles (v1.14+)', get: 'get loop.detect', set: v => 'set loop.detect ' + v, cls: 'w2', opts: [['off', 'Desactivada'], ['minimal', 'Mínima'], ['moderate', 'Moderada'], ['strict', 'Estricta']], expect: /^(off|minimal|moderate|strict)\b/i },
     { k: 'flood.max', label: 'Saltos flood máx. (0-64)', get: 'get flood.max', set: v => 'set flood.max ' + v, expect: NUM },
+    { k: 'flood.max.unscoped', label: 'Saltos máx. sin región (0-64)', get: 'get flood.max.unscoped', set: v => 'set flood.max.unscoped ' + v, expect: NUM },
+    { k: 'flood.max.advert', label: 'Saltos máx. de anuncios (0-64)', get: 'get flood.max.advert', set: v => 'set flood.max.advert ' + v, expect: NUM },
     { k: 'txdelay', label: 'Retardo TX flood (0-2)', get: 'get txdelay', set: v => 'set txdelay ' + v, expect: NUM },
     { k: 'direct.txdelay', label: 'Retardo TX directo (0-2)', get: 'get direct.txdelay', set: v => 'set direct.txdelay ' + v, expect: NUM },
     { k: 'rxdelay', label: 'Retardo RX base (0-20)', get: 'get rxdelay', set: v => 'set rxdelay ' + v, expect: NUM },
-    { k: 'af', label: 'Factor airtime (hasta v1.14)', get: 'get af', set: v => 'set af ' + v, expect: NUM },
     { k: 'dutycycle', label: 'Ciclo de trabajo % (v1.15+)', get: 'get dutycycle', set: v => 'set dutycycle ' + v, expect: /^\d+(\.\d+)?\s*%?$/ },
+    { k: 'af', label: 'Factor airtime (hasta v1.14)', get: 'get af', set: v => 'set af ' + v, expect: NUM },
+    { k: 'multi.acks', label: 'ACKs múltiples', get: 'get multi.acks', set: v => 'set multi.acks ' + v, opts: [['0', 'No'], ['1', 'Sí']], expect: /^[01]\b/ },
+    { k: 'cad', label: 'Detección de canal ocupado (CAD)', get: 'get cad', set: v => 'set cad ' + v, opts: ['on', 'off'], expect: ONOFF },
+    { k: 'int.thresh', label: 'Umbral de interferencia', get: 'get int.thresh', set: v => 'set int.thresh ' + v, expect: NUM },
+    { k: 'agc.reset.interval', label: 'Reinicio AGC (s, 0-1020)', get: 'get agc.reset.interval', set: v => 'set agc.reset.interval ' + v, expect: NUM },
+  ]},
+  { group: 'Regiones (v1.10+)', desc: 'Limitan hasta dónde llegan los paquetes. Tras crear, borrar o cambiar permisos, pulsa «Guardar regiones».', items: [
+    { k: 'region.home', label: 'Región base', get: 'region home', set: v => 'region home ' + v, ph: '#madrid' },
+    { k: 'region.default', label: 'Región por defecto', get: 'region default', set: v => 'region default ' + v, ph: '#madrid' },
+    { k: 'regions', custom: 'regions' },
   ]},
   { group: 'Anuncios', desc: 'Zero-hop: 60-240 min (0 = desactivado). Flood: 3-168 h.', items: [
     { k: 'advert.interval', label: 'Zero-hop (minutos)', get: 'get advert.interval', set: v => 'set advert.interval ' + v, expect: NUM },
     { k: 'flood.advert.interval', label: 'Flood (horas)', get: 'get flood.advert.interval', set: v => 'set flood.advert.interval ' + v, expect: NUM },
-  ], actions: [['📣 Anunciar ahora', 'advert']] },
-  { group: 'Seguridad', desc: 'La contraseña de administrador no se puede leer, solo cambiar. La de invitado solo existe en salas.', items: [
+  ], actions: [['📣 Anuncio flood', 'advert'], ['📣 Anuncio zero-hop', 'advert.zerohop']] },
+  { group: 'Vecinos', desc: 'Repetidores que oye directamente. Tras reiniciar se pierden: usa «Descubrir vecinos».', items: [
+    { k: 'neighbor.remove', label: 'Quitar vecino (prefijo de clave)', set: v => 'neighbor.remove ' + v, ph: 'a1b2c3' },
+  ], actions: [['👥 Ver vecinos', 'neighbors'], ['🔍 Descubrir vecinos', 'discover.neighbors']] },
+  { group: 'Sistema', desc: 'Ahorro de energía, calibración de batería e información del equipo.', items: [
+    { k: 'powersaving', label: 'Ahorro de energía', get: 'powersaving', set: v => 'powersaving ' + v, opts: ['on', 'off'], expect: ONOFF },
+    { k: 'adc.multiplier', label: 'Multiplicador ADC (0-10)', get: 'get adc.multiplier', set: v => 'set adc.multiplier ' + v, expect: NUM },
+  ], actions: [['Placa', 'board'], ['Rol', 'get role'], ['Versión', 'ver']] },
+  { group: 'GPS', desc: 'Solo si el firmware del repetidor incluye GPS.', items: [
+    { k: 'gps', label: 'GPS', get: 'gps', set: v => 'gps ' + v, opts: ['on', 'off'], expect: ONOFF },
+    { k: 'gps.advert', label: 'Posición en anuncios', get: 'gps advert', set: v => 'gps advert ' + v, opts: [['none', 'No incluir'], ['share', 'Del GPS'], ['prefs', 'Lat/lon guardadas']], expect: /^(none|share|prefs)\b/i },
+  ], actions: [['🕒 Hora desde GPS', 'gps sync'], ['📍 Posición desde GPS', 'gps setloc']] },
+  { group: 'Seguridad', desc: 'La contraseña de administrador no se puede leer, solo cambiar. Invitado y solo lectura existen en salas.', items: [
     { k: 'password', label: 'Nueva contraseña admin', set: v => 'password ' + v, type: 'password', confirm: '¿Cambiar la contraseña de administrador? Anótala: la necesitarás para volver a entrar.' },
     { k: 'guest.password', label: 'Contraseña de invitado', get: 'get guest.password', set: v => 'set guest.password ' + v },
+    { k: 'allow.read.only', label: 'Permitir solo lectura (salas)', get: 'get allow.read.only', set: v => 'set allow.read.only ' + v, opts: ['on', 'off'], expect: ONOFF },
   ]},
-  { group: 'Mantenimiento', desc: 'Reloj, versión, vecinos y reinicio.', items: [], actions: [
-    ['🕒 Sincronizar reloj', 'clock sync'], ['Ver reloj', 'clock'], ['Versión', 'ver'], ['Vecinos', 'neighbors'],
+  { group: 'Registro y mantenimiento', desc: 'Reloj, registro de paquetes en el repetidor, estadísticas y reinicio.', items: [], actions: [
+    ['🕒 Sincronizar reloj', 'clock sync'], ['Ver reloj', 'clock'], ['▶ Iniciar registro', 'log start'], ['⏹ Parar registro', 'log stop'],
+    ['Borrar registro', 'log erase', '¿Borrar el registro guardado en el repetidor?'],
     ['Borrar estadísticas', 'clear stats', '¿Borrar las estadísticas del repetidor?'], ['⟳ Reiniciar', 'reboot', '¿Reiniciar el repetidor?', true] ] },
 ];
 const BW_OPTS = ['7.8','10.4','15.6','20.8','31.25','41.7','62.5','125','250','500'];
@@ -1442,14 +1547,49 @@ function resetAdmin(){
 }
 function buildAdminConfig(){
   $('aConfig').innerHTML = RPT_SCHEMA.map(g =>
-    '<div class="setrow"><div class="sethead"><h4>' + esc(g.group) + '</h4><p>' + esc(g.desc) + '</p></div><div class="fields">' +
-    g.items.map(it => it.custom === 'radio' ? radioFieldsHtml() : '<div class="field ' + (it.cls || '') + '"><label>' + esc(it.label) + '</label><div class="inl">' +
-      (it.opts ? '<select id="' + fid(it.k) + '"><option value=""></option>' + it.opts.map(o => '<option>' + o + '</option>').join('') + '</select>'
+    '<div class="setrow"><div class="sethead"><h4>' + esc(g.group) + '</h4><p>' + esc(g.desc) + '</p>' +
+      (g.items.some(it => it.get) ? '<button class="sm" data-rread="' + RPT_SCHEMA.indexOf(g) + '" style="margin-top:6px">📥 Leer</button>' : '') + '</div><div class="fields">' +
+    g.items.map(it => it.custom === 'radio' ? radioFieldsHtml() : it.custom === 'regions' ? regionsHtml() : '<div class="field ' + (it.cls || '') + '"><label>' + esc(it.label) + '</label><div class="inl">' +
+      (it.opts ? '<select id="' + fid(it.k) + '"><option value=""></option>' + it.opts.map(o => Array.isArray(o) ? '<option value="' + o[0] + '">' + esc(o[1]) + '</option>' : '<option>' + o + '</option>').join('') + '</select>'
                : '<input id="' + fid(it.k) + '" type="' + (it.type === 'number' ? 'text' : (it.type || 'text')) + '" ' + (it.type === 'number' ? 'inputmode="decimal" ' : '') + 'placeholder="' + esc(it.ph || '') + '" autocomplete="off">') +
       '<button class="sm" data-rset="' + it.k + '" title="Guardar en el repetidor">💾</button></div></div>').join('') +
     (g.actions || []).map(([label, cmd, conf], i) => '<button data-rcmd="' + esc(cmd) + '"' + (conf ? ' class="danger"' : '') + '>' + esc(label) + '</button>').join('') +
     '</div></div>').join('');
   $('aChips').innerHTML = CLI_CHIPS.map(c => '<button class="sm" data-chip="' + esc(c) + '">' + esc(c) + '</button>').join('');
+}
+function regionsHtml(){
+  return '<div class="field w4" style="max-width:none"><label>Regiones del repetidor</label>' +
+    '<div class="row" style="gap:6px;margin-bottom:6px"><button class="sm" data-rgn="list">📋 Ver regiones</button><button class="sm pri" data-rgn="save">💾 Guardar regiones</button></div>' +
+    '<pre id="rgOut" class="mono" style="margin:0 0 8px;white-space:pre-wrap;background:#0c1115;border:1px solid var(--line);border-radius:8px;padding:8px;min-height:38px;max-height:220px;overflow:auto">Pulsa «Ver regiones».</pre>' +
+    '<div class="row" style="gap:6px"><input id="rgName" placeholder="Región (#madrid o *)" style="flex:2 1 140px"><input id="rgParent" placeholder="Región padre (opcional)" style="flex:2 1 140px"></div>' +
+    '<div class="row" style="gap:6px;margin-top:6px"><button class="sm" data-rgn="put">➕ Crear</button><button class="sm" data-rgn="allowf">✅ Permitir flood</button>' +
+    '<button class="sm" data-rgn="denyf">⛔ Bloquear flood</button><button class="sm" data-rgn="get">ℹ️ Info</button><button class="sm danger" data-rgn="remove">🗑 Eliminar</button></div></div>';
+}
+async function regionAction(act){
+  const c = needAdmin(); if (!c) return;
+  const name = $('rgName').value.trim(), parent = $('rgParent').value.trim();
+  let cmd;
+  if (act === 'list') cmd = 'region';
+  else if (act === 'save') cmd = 'region save';
+  else {
+    if (!name) return toast('Escribe el nombre de la región', 'warn');
+    if (act === 'remove' && !confirm('¿Eliminar la región «' + name + '»? (sus subregiones deben borrarse antes)')) return;
+    cmd = 'region ' + act + ' ' + name + (act === 'put' && parent ? ' ' + parent : '');
+  }
+  try {
+    const t = await cli(c, cmd, { retries: act === 'list' ? 1 : 0 });
+    if (act === 'list' || act === 'get') $('rgOut').textContent = cleanReply(t) || '(vacío)';
+    else { toast(cmd + ': ' + (cleanReply(t) || 'OK'), isErrReply(t) ? 'err' : ''); if (!isErrReply(t) && act !== 'save') toast('Recuerda pulsar «Guardar regiones» para que no se pierda al reiniciar', 'warn'); }
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+function showNeighbors(text){
+  const rows = cleanReply(text).split(/\r?\n/).map(l => l.trim()).filter(l => /^[0-9a-f]+:\d+:-?\d+/i.test(l)).map(l => {
+    const [px, ts, s4] = l.split(':'); const c = findByPrefix(px.toLowerCase());
+    return '<tr><td>' + (c ? (TYPE_ICON[c.type] || '') + ' ' + esc(c.name) : '<span class="mono">' + esc(px) + '</span>') + '</td><td>' + relTime(+ts) + '</td><td>' + (+s4 / 4) + ' dB</td></tr>';
+  });
+  openDlg('<h2>Vecinos del repetidor</h2>' + (rows.length ? '<table><thead><tr><th>Nodo</th><th>Oído</th><th>SNR</th></tr></thead><tbody>' + rows.join('') + '</tbody></table><p class="muted" style="font-size:12px">El repetidor muestra como máximo los 8 más recientes.</p>'
+    : '<p>' + esc(cleanReply(text) || 'Sin vecinos. Prueba «Descubrir vecinos» y vuelve a mirar en unos segundos.') + '</p>'));
 }
 function radioFieldsHtml(){
   const presets = [...$('sPreset').options].map(o => '<option value="' + o.value + '">' + esc(o.textContent) + '</option>').join('');
@@ -1460,7 +1600,7 @@ function radioFieldsHtml(){
     '<div class="field xs"><label>CR</label><select id="rr_cr"><option value=""></option>' + [5,6,7,8].map(x => '<option>' + x + '</option>').join('') + '</select></div>' +
     '<button class="sm" data-rset="radio" title="Guardar radio en el repetidor" style="margin-bottom:4px">💾 Guardar radio</button>';
 }
-// Lee/escribe el valor de un campo del esquema (la radio son 4 controles)
+
 function fieldGet(k){
   if (k === 'radio') { const v = ['rr_freq','rr_bw','rr_sf','rr_cr'].map(id => $(id).value.trim()); return v.every(Boolean) ? v.join(',') : ''; }
   return $(fid(k)).value.trim();
@@ -1478,17 +1618,25 @@ function fieldSet(k, v){
     $('rr_preset').value = pr ? pr.value : '';
     return true;
   }
-  $(fid(k)).value = v; return true;
+  const el = $(fid(k));
+  if (el.tagName === 'SELECT') {
+    const tok = String(v).trim().toLowerCase().split(/[\s,]+/)[0];
+    const o = [...el.options].find(x => x.value && x.value.toLowerCase() === tok);
+    if (!o) return false;
+    el.value = o.value; return true;
+  }
+  el.value = v; return true;
 }
 function fieldClear(k, placeholder = ''){
+  if (k === 'regions') return;
   if (k === 'radio') { ['rr_freq','rr_bw','rr_sf','rr_cr','rr_preset'].forEach(id => $(id).value = ''); $('rr_freq').placeholder = placeholder; return; }
-  const el = $(fid(k)); el.value = ''; el.placeholder = placeholder;
+  const el = $(fid(k)); if (!el) return; el.value = '';
+  if (el.tagName === 'SELECT') { el.options[0].textContent = placeholder; } else el.placeholder = placeholder;
 }
-/* ------------------------------ Mapa ------------------------------
-   Leaflet se descarga solo al abrir el mapa (necesita Internet). */
+
 const MAP_COLORS = { 1: '#5aa9e6', 2: '#3ccf91', 3: '#e8b04a', 4: '#b48ef0' };
 let mapObj = null, mapLayer = null, leafletLoading = null;
-let mapAutoFit = true, mapLastCount = -1;   // re-encuadrar al llegar puntos nuevos mientras el usuario no mueva el mapa
+let mapAutoFit = true, mapLastCount = -1;
 function loadLeaflet(){
   if (window.L) return Promise.resolve();
   if (leafletLoading) return leafletLoading;
@@ -1511,7 +1659,7 @@ async function showMap(){
   if (!mapObj) {
     $('map').innerHTML = '';
     mapObj = L.map('map', { worldCopyJump: true }).setView([40.4, -3.7], 6);
-    // Capas que funcionan sin clave y desde un archivo local (file://)
+
     const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
     const esriAttr = 'Tiles &copy; <a href="https://www.esri.com" target="_blank">Esri</a>';
     const layers = {
@@ -1525,7 +1673,7 @@ async function showMap(){
     (layers[saved] || layers['Calles']).addTo(mapObj);
     L.control.layers(layers).addTo(mapObj);
     mapObj.on('baselayerchange', e => { try { localStorage.setItem('mmg_map_layer', e.name); } catch {} });
-    // si una capa no carga, avisar una vez para que se pruebe otra
+
     let tileErrs = 0;
     Object.values(layers).forEach(l => l.on('tileerror', () => { if (++tileErrs === 6) toast('El mapa de fondo no carga. Prueba otra capa con el botón de capas (arriba a la derecha).', 'warn'); }));
     mapLayer = L.layerGroup().addTo(mapObj);
@@ -1584,10 +1732,10 @@ function toggleFav(){
   favs = favs.includes(admin.pk) ? favs.filter(x => x !== admin.pk) : [...favs, admin.pk];
   saveJ(FAV_KEY, favs); renderFavs();
 }
-// valores leídos de cada repetidor (para mostrarlos al instante) y comandos que no soporta
+
 function cfgCache(pk){ const all = loadJ(CFG_KEY, {}); const c = all[pk] || { v: {}, ns: {}, ts: 0 }; if (Array.isArray(c.ns)) c.ns = {}; return c; }
 function cfgSave(pk, c){ const all = loadJ(CFG_KEY, {}); all[pk] = c; saveJ(CFG_KEY, all); }
-const NS_DAYS = 30;   // un «no soportado» se vuelve a comprobar pasado este tiempo
+const NS_DAYS = 30;
 function isNs(c, k){ return c.ns[k] && now() - c.ns[k] < NS_DAYS * 86400; }
 function applyCfgCache(){
   if (!admin.pk) return;
@@ -1681,8 +1829,7 @@ async function doCli(c, text, { noReply = false, expect = null, retries = 0 } = 
     const r = new R(f, 1); r.u8(); r.u32(); const to = r.u32();
     const ms = Math.min(Math.max(to * 1.5, 10000), 45000);
     try {
-      // Solo se acepta una respuesta que encaje con lo pedido; una respuesta tardía de otro
-      // comando no se confunde con esta (queda en la consola como mensaje suelto).
+
       const d = await waitFor('cli', d => c.pubHex.startsWith(d.prefix) && (!expect || isErrReply(d.text) || expect.test(cleanReply(d.text))),
                               ms, 'Sin respuesta del repetidor a «' + text + '»');
       consoleAdd('i', d.text, c.name);
@@ -1700,11 +1847,12 @@ function needAdmin(){
   if (!admin.logged) toast('Aún no has iniciado sesión: si el repetidor no te reconoce como administrador, no responderá.', 'warn');
   return c;
 }
-async function adminReadAll(){
+async function adminReadAll(groupIdx){
   const c = needAdmin(); if (!c) return;
   const cache = cfgCache(c.pubHex);
-  // lo que este repetidor ya dijo que no soporta no se vuelve a preguntar (ahorra la espera)
-  const items = RPT_SCHEMA.flatMap(g => g.items).filter(it => it.get && !isNs(cache, it.k));
+
+  const groups = groupIdx == null ? RPT_SCHEMA : [RPT_SCHEMA[groupIdx]];
+  const items = groups.flatMap(g => g.items).filter(it => it.get && (groupIdx != null || !isNs(cache, it.k)));
   let ok = 0;
   for (let i = 0; i < items.length; i++) {
     if (adminContact() !== c || !transport) return;
@@ -1740,12 +1888,16 @@ async function adminCmd(cmd){
   const c = needAdmin(); if (!c) return;
   const a = RPT_SCHEMA.flatMap(g => g.actions || []).find(x => x[1] === cmd);
   if (a?.[2] && !confirm(a[2])) return;
-  try { const t = await cli(c, cmd, { noReply: !!a?.[3] }); toast(cmd + ': ' + (cleanReply(t).slice(0, 120) || 'enviado')); }
+  try {
+    const t = await cli(c, cmd, { noReply: !!a?.[3] });
+    if (cmd === 'neighbors') return showNeighbors(t);
+    toast(cmd + ': ' + (cleanReply(t).slice(0, 120) || 'enviado'), isErrReply(t) ? 'err' : '');
+    if (cmd === 'discover.neighbors' && !isErrReply(t)) toast('Pulsa «Ver vecinos» en unos segundos para ver los encontrados');
+  }
   catch (e) { toast(e.message, 'err'); }
 }
 
-/* ------------------------------ Render ------------------------------ */
-let connKind = null;   // 'serial' | 'ble' mientras hay conexión o se está conectando
+let connKind = null;
 function setConn(state, text){
   $('connText').textContent = text; $('navConn').textContent = text;
   for (const [id, k] of [['btnSerial', 'serial'], ['btnBle', 'ble']]) {
@@ -1835,7 +1987,7 @@ function chTile(c){
   return '<button class="tile chtile" data-opench="' + c.idx + '"><b>📡</b><span>' + esc(chLabel(c)) + '</span>' + (u ? '<i class="tbadge">' + u + '</i>' : '') + '</button>';
 }
 function renderHomeChannels(){
-  const used = S.channels.filter(c => !c.empty);   // ya vienen ordenados por ranura
+  const used = S.channels.filter(c => !c.empty);
   const chU = used.reduce((a, c) => a + (S.unread['ch:' + c.idx] || 0), 0);
   $('homeChannels').innerHTML = used.slice(0, 10).map(chTile).join('') || '<div class="muted">Sin canales</div>';
   $('tbAllCh').hidden = !chU; $('tbAllCh').textContent = chU;
@@ -1856,7 +2008,7 @@ function openChannelEditor(idx){
 function convList(){
   const ch = S.channels.filter(c => !c.empty).map(c => ({ key: 'ch:' + c.idx, name: c.name || ('Canal ' + c.idx), icon: '📡' }));
   const ct = [...S.contacts.values()].filter(c => (c.type === 1 || c.type === 3) && !blocked[c.pubHex]).map(c => ({ key: 'c:' + c.pubHex, name: c.name, icon: TYPE_ICON[c.type] }));
-  // conversaciones con remitentes que ya no están en contactos
+
   for (const k of Object.keys(S.convs)) if (k.startsWith('c:') && !blocked[k.slice(2)] && !S.contacts.has(k.slice(2)) && !ct.some(x => x.key === k)) ct.push({ key: k, name: k.slice(2, 14) + '…', icon: '❔' });
   const last = k => { const a = S.convs[k]; return a?.length ? a[a.length-1].rx || a[a.length-1].ts : 0; };
   ct.sort((a,b) => last(b.key) - last(a.key) || a.name.localeCompare(b.name));
@@ -1898,7 +2050,7 @@ function renderMsgs(){
 const openRoutes = new Set();
 const msgId = m => (m.rx ? m.ts + '-' + m.rx : 'o' + (m.oid ||= Math.random().toString(36).slice(2, 9)));
 function fillMsgBox(box, key){
-  // si el usuario está seleccionando texto dentro de los mensajes, no se redibuja hasta que termine
+
   const sel = window.getSelection();
   if (box.dataset.key === key && sel && !sel.isCollapsed && sel.anchorNode && box.contains(sel.anchorNode)) { box.dataset.pending = key; return; }
   delete box.dataset.pending;
@@ -1986,7 +2138,6 @@ function fillSettings(){
   $('sPreset').value = p ? p.value : '';
 }
 
-/* ------------------------------ Registro ------------------------------ */
 const logLines = [];
 function logFrame(dir, f){
   const name = CODE_NAMES[(dir === 'tx' ? 't' : 'r') + f[0]] || ('0x' + f[0].toString(16));
@@ -2000,12 +2151,18 @@ function renderLog(){
     '<div class="' + l.dir + '">' + l.t.toLocaleTimeString('es-ES') + ' ' + (l.dir === 'tx' ? '→' : '←') + ' ' + esc(l.name) + (showHex ? ' <span class="muted">' + l.hex + '</span>' : '') + '</div>').join('');
 }
 
-/* --------------------------- Persistencia --------------------------- */
 function loadStore(){
   S.storeKey = 'meshcore_web_' + S.self.pubHex.slice(0, 16);
   try { const d = JSON.parse(localStorage.getItem(S.storeKey) || '{}'); S.convs = d.convs || {}; S.unread = d.unread || {}; S.active = d.active || null; }
   catch { S.convs = {}; S.unread = {}; }
-  for (const arr of Object.values(S.convs)) for (const m of arr) if (m.status === 'enviando' || m.status === 'enviado') m.status = 'sin confirmar';
+  for (const [k, arr] of Object.entries(S.convs)) for (const m of arr) {
+    if (m.dir !== 'out') continue;
+    if (k.startsWith('ch:')) {
+
+      if (m.status === 'enviando') m.status = 'sin confirmar';
+      if (m.status === 'sin confirmar' && m.heard && m.heard.length) m.status = 'enviado';
+    } else if (m.status === 'enviando' || m.status === 'enviado') m.status = 'sin confirmar';
+  }
 }
 let saveTimer = null;
 function flushStore(){
@@ -2019,7 +2176,6 @@ function saveStore(){
   saveTimer = setTimeout(() => { try { localStorage.setItem(S.storeKey, JSON.stringify({ convs: S.convs, unread: S.unread, active: S.active })); } catch (e) { console.warn('No se pudo guardar', e); } }, 300);
 }
 
-/* ------------------------------ UI util ------------------------------ */
 function toast(msg, kind = ''){
   const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = msg;
   $('toasts').appendChild(d); setTimeout(() => d.remove(), kind === 'err' ? 7000 : 4000);
@@ -2048,14 +2204,13 @@ function showTab(t){
 let timers = [];
 function startTimers(){
   timers.push(setInterval(() => refreshBatt().catch(() => {}), 60000));
-  timers.push(setInterval(() => syncMessages(), 30000)); // red de seguridad por si se pierde un aviso
+  timers.push(setInterval(() => syncMessages(), 30000));
   timers.push(setInterval(() => { if (isTab('contacts')) renderContacts(); }, 30000));
 }
 function stopTimers(){ timers.forEach(clearInterval); timers = []; }
 
 async function sha256(bytes){ return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); }
 
-/* ------------------------------ Eventos ------------------------------ */
 $('btnSerial').onclick = () => connKind ? toast($('connText').textContent) : connect('serial');
 $('btnBle').onclick = () => connKind ? toast($('connText').textContent) : pickBle();
 $('btnDisc').onclick = disconnect;
@@ -2064,7 +2219,7 @@ $('nav').onclick = e => {
   const sub = e.target.closest('[data-navch]');
   if (sub) return openChannelView(+sub.dataset.navch);
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tab === 'channels') { toggleNavChannels(); return; }   // solo despliega/pliega
+  if (b.dataset.tab === 'channels') { toggleNavChannels(); return; }
   if (e.target.closest('[data-navadd]')) return;
   showTab(b.dataset.tab);
 };
@@ -2079,9 +2234,9 @@ $('convs').onclick = e => { const c = e.target.closest('[data-conv]'); if (c) op
 $('paneHead').onclick = e => { if (e.target.id === 'convClear' && S.active && confirm('¿Vaciar el historial local de esta conversación?')) { delete S.convs[S.active]; saveStore(); renderMsgs(); renderConvs(); } };
 $('msgSend').onclick = sendText;
 $('chSend').onclick = sendChannelView;
-// Responder: pone «@[Nombre] » al principio del cuadro de escritura
+
 function onReply(e){
-  // ver/ocultar rutas: con el botón 📶 o tocando el mensaje (salvo enlaces y otros botones)
+
   const key0 = e.currentTarget.id === 'chMsgs' ? 'ch:' + S.chView : S.active;
   const rs = e.target.closest('[data-resend]');
   if (rs) { resendMsg(key0, rs.dataset.resend); return; }
@@ -2154,7 +2309,6 @@ $('cImport').onclick = () => {
   act(async () => { const b = unhex(s.trim()); if (b.length < 32) throw new Error('Tarjeta no válida'); await simple(new W().u8(CMD.IMPORT_CONTACT).bytes(b).out(), [RESP.OK]); await loadContacts(); }, 'Contacto importado');
 };
 
-// Canales
 $('chCancel').onclick = () => $('chDlg').close();
 $('chDelete').onclick = () => {
   const c = S.channels.find(x => x.idx == $('chIdx').value); if (!c) return;
@@ -2181,7 +2335,6 @@ $('chSave').onclick = () => act(async () => {
   await loadChannels();
 }, 'Canal guardado');
 
-// Configuración
 const TEL_OPTS = '<option value="0">Denegar</option><option value="1">Según contacto</option><option value="2">Permitir a todos</option>';
 ['sTelBase','sTelLoc','sTelEnv'].forEach(id => $(id).innerHTML = TEL_OPTS);
 $('sPreset').onchange = () => { const v = $('sPreset').value; if (!v) return; const [f,b,sf,cr] = v.split(','); $('sFreq').value = (+f).toFixed(3); $('sBw').value = b; $('sSf').value = sf; $('sCr').value = cr; };
@@ -2201,7 +2354,7 @@ $('sRadioSave').onclick = () => {
   const f = parseFloat($('sFreq').value), bw = parseFloat($('sBw').value), sf = +$('sSf').value, cr = +$('sCr').value;
   if (!(f > 100 && f < 1100)) return toast('Frecuencia no válida', 'err');
   if (!confirm('Cambiar la radio a ' + f.toFixed(3) + ' MHz, BW ' + bw + ' kHz, SF' + sf + ', CR' + cr + '.\nSi no coincide con tu malla dejarás de comunicarte con ella. ¿Continuar?')) return;
-  act(async () => { await simple(new W().u8(CMD.SET_RADIO).u32(Math.round(f * 1000)).u32(Math.round(bw * 1000)).u8(sf).u8(cr).out(), [RESP.OK]); await refreshSelf(); },
+  act(async () => { const w = new W().u8(CMD.SET_RADIO).u32(Math.round(f * 1000)).u32(Math.round(bw * 1000)).u8(sf).u8(cr); if (S.dev && S.dev.repeat != null) w.u8(S.dev.repeat ? 1 : 0); await simple(w.out(), [RESP.OK]); await refreshSelf(); },
     'Radio guardada. Si no se aplica de inmediato, reinicia el nodo.');
 };
 $('sTxSave').onclick = () => act(async () => { const v = +$('sTx').value; if (!(v >= 1 && v <= (S.self.maxTx || 30))) throw new Error('Potencia fuera de rango'); await simple(new W().u8(CMD.SET_TX_POWER).u8(v).out(), [RESP.OK]); await refreshSelf(); }, 'Potencia guardada');
@@ -2210,6 +2363,38 @@ $('sOtherSave').onclick = () => act(async () => {
   await simple(new W().u8(CMD.SET_OTHER).u8(+$('sManual').value).u8(tel).u8(+$('sLocPol').value).u8(+$('sMulti').value).out(), [RESP.OK]);
   await refreshSelf();
 }, 'Comportamiento guardado');
+$('sPhmSave').onclick = () => {
+  const m = +$('sPhm').value;
+  if (m > 0 && !confirm('Los repetidores con firmware 1.13 o anterior descartan los mensajes con IDs de ' + (m + 1) + ' bytes. ¿Continuar?')) return;
+  advSave('rowNet', async () => { await simple(new W().u8(CMD.SET_PATH_HASH).u8(0).u8(m).out(), [RESP.OK]); await refreshDevInfo(); }, 'Tamaño de ID de ruta guardado');
+};
+$('sTuningSave').onclick = () => advSave('rowTuning', async () => {
+  const rx = parseFloat($('sRxd').value), af = parseFloat($('sAf').value);
+  if (!(rx >= 0 && rx <= 20) || !(af >= 0 && af <= 9)) throw new Error('Retardo RX entre 0 y 20, factor airtime entre 0 y 9');
+  await simple(new W().u8(CMD.SET_TUNING).u32(Math.round(rx * 1000)).u32(Math.round(af * 1000)).out(), [RESP.OK]);
+}, 'Ajustes finos guardados');
+$('sRepeatSave').onclick = () => {
+  const on = $('sRepeat').value === '1', s0 = S.self;
+  if (on && S.repeatRanges && !S.repeatRanges.some(([a, b]) => s0.freq >= a && s0.freq <= b)) return toast('Tu frecuencia actual no está en los rangos permitidos para repetir', 'err');
+  if (on && !confirm('Tu nodo empezará a reenviar paquetes como un repetidor (más consumo de batería). ¿Continuar?')) return;
+  act(async () => {
+    await simple(new W().u8(CMD.SET_RADIO).u32(Math.round(s0.freq * 1000)).u32(Math.round(s0.bw * 1000)).u8(s0.sf).u8(s0.cr).u8(on ? 1 : 0).out(), [RESP.OK]);
+    await refreshDevInfo(); $('sRepeat').value = S.dev.repeat ? '1' : '0';
+  }, on ? 'Modo repetidor activado' : 'Modo repetidor desactivado');
+};
+$('sScopeSave').onclick = () => advSave('rowScope', async () => {
+  let name = $('sScope').value.trim(); if (!name) throw new Error('Escribe una región o pulsa «Quitar región»');
+  if (!name.startsWith('#')) name = '#' + name;
+  if (enc.encode(name).length > 30) throw new Error('Nombre de región demasiado largo');
+  await simple(new W().u8(CMD.SET_DEFAULT_SCOPE).fixed(name, 31).bytes(await scopeKey(name)).out(), [RESP.OK]);
+  $('sScope').value = name;
+}, 'Región por defecto guardada. Comprueba que tus repetidores la tienen.');
+$('sScopeClear').onclick = () => advSave('rowScope', async () => { await simple(new W().u8(CMD.SET_DEFAULT_SCOPE).out(), [RESP.OK]); $('sScope').value = ''; }, 'Región por defecto quitada');
+$('aaSave').onclick = () => advSave('rowAutoadd', async () => {
+  const fl = ($('aaOver').checked ? 1 : 0) | ($('aaChat').checked ? 2 : 0) | ($('aaRep').checked ? 4 : 0) | ($('aaRoom').checked ? 8 : 0) | ($('aaSensor').checked ? 16 : 0);
+  const hops = Math.max(0, Math.min(64, parseInt($('aaHops').value || '0', 10)));
+  await simple(new W().u8(CMD.SET_AUTOADD).u8(fl).u8(hops).out(), [RESP.OK]);
+}, 'Configuración de auto-añadir guardada');
 $('sPinSave').onclick = () => act(async () => { const p = +$('sPin').value; if (!(p >= 100000 && p <= 999999)) throw new Error('El PIN debe tener 6 dígitos'); await simple(new W().u8(CMD.SET_PIN).u32(p).out(), [RESP.OK]); if (S.dev) S.dev.pin = p; }, 'PIN guardado (se aplica tras reiniciar)');
 $('sExport').onclick = () => act(async () => { const f = await simple(new W().u8(CMD.EXPORT_CONTACT).out(), [RESP.EXPORT_CONTACT]); const uri = 'meshcore://' + hex(f.slice(1)); $('sCard').hidden = false; $('sCard').value = uri; showCard('Mi tarjeta de contacto', uri); });
 $('sTimeGet').onclick = () => act(async () => { const f = await simple(new W().u8(CMD.GET_TIME).out(), [RESP.CURR_TIME]); const t = new R(f, 1).u32(); toast('Hora del nodo: ' + new Date(t * 1000).toLocaleString('es-ES') + ' (desfase ' + (t - now()) + ' s)'); });
@@ -2219,7 +2404,6 @@ $('sReboot').onclick = async () => {
   setTimeout(() => disconnect(), 500); toast('Reiniciando el nodo…');
 };
 
-// Registro
 $('logHex').onchange = renderLog;
 $('logClear').onclick = () => { logLines.length = 0; renderLog(); };
 $('logExportMsgs').onclick = () => {
@@ -2232,7 +2416,6 @@ window.addEventListener('focus', () => {
   for (const k of Object.keys(S.unread)) if (isViewing(k)) { delete S.unread[k]; renderConvs(); refreshMsgViews(k); saveStore(); }
 });
 
-// Bloqueados y repetidores
 $('blockedToggle').onclick = () => { const l = $('blockedList'); l.hidden = !l.hidden; $('blockedToggle').textContent = l.hidden ? 'Mostrar' : 'Ocultar'; };
 $('blockedList').onclick = e => { const b = e.target.closest('[data-unblock]'); if (b) unblock(b.dataset.unblock); };
 $('aSearch').addEventListener('focus', () => { $('aSearch').select(); });
@@ -2255,8 +2438,10 @@ $('aFav').onclick = toggleFav;
 $('aFavs').onclick = e => { const b = e.target.closest('[data-fav]'); if (b) pickAdmin(b.dataset.fav); };
 $('aPw').addEventListener('keydown', e => { if (e.key === 'Enter') adminLogin(); });
 $('aStatusBtn').onclick = adminStatus;
-$('aReadAll').onclick = adminReadAll;
+$('aReadAll').onclick = () => adminReadAll();
 $('aConfig').onclick = e => {
+  const rd = e.target.closest('[data-rread]'); if (rd) return adminReadAll(+rd.dataset.rread);
+  const rg = e.target.closest('[data-rgn]'); if (rg) return regionAction(rg.dataset.rgn);
   const s = e.target.closest('[data-rset]'), c = e.target.closest('[data-rcmd]');
   if (s) adminSet(s.dataset.rset); if (c) adminCmd(c.dataset.rcmd);
 };
@@ -2270,7 +2455,6 @@ function sendConsole(){
 $('aCmdSend').onclick = sendConsole;
 $('aCmd').addEventListener('keydown', e => { if (e.key === 'Enter') sendConsole(); });
 
-// Menú lateral en el móvil
 function closeNav(){ $('nav').classList.remove('open'); $('navBackdrop').hidden = true; }
 function onChannelTile(e){
   const o = e.target.closest('[data-opench]'); if (o) return openChannelView(+o.dataset.opench);
@@ -2282,7 +2466,7 @@ $('allChannels').onclick = onChannelTile;
 $('tiles').onclick = e => {
   if (e.target.closest('[data-allch]')) return onChannelTile(e);
   const t = e.target.closest('[data-go]'); if (!t) return;
-  if (t.dataset.go === 'channels') {   // los canales se eligen en el menú: se abre con la lista desplegada
+  if (t.dataset.go === 'channels') {
     toggleNavChannels(true);
     if (matchMedia('(max-width:760px)').matches) { $('nav').classList.add('open'); $('navBackdrop').hidden = false; }
     return;
@@ -2295,10 +2479,9 @@ $('btnMenu').onclick = () => { const o = !$('nav').classList.contains('open'); $
 $('navBackdrop').onclick = closeNav;
 $('nav').addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (e.target.closest('[data-navch],[data-navadd]') || (b && b.dataset.tab !== 'channels')) closeNav();   // «Canales» solo despliega
+  if (e.target.closest('[data-navch],[data-navadd]') || (b && b.dataset.tab !== 'channels')) closeNav();
 });
 
-/* ------------------------------ Arranque ------------------------------ */
 (function boot(){
   const ser = 'serial' in navigator, ble = 'bluetooth' in navigator;
   $('btnSerial').disabled = !ser; $('btnBle').disabled = !ble;
