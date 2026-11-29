@@ -159,6 +159,13 @@ dialog::backdrop{background:#000a}
 .resend{background:none;border:1px solid var(--line);border-radius:6px;color:var(--warn);font-size:11px;padding:1px 6px;min-height:0 !important;margin-left:6px}
 .msg .who .acts{display:inline-flex;gap:2px}
 .heard{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);font-size:11px;line-height:1.5}
+.chOff{opacity:.55}
+.chArch{border-style:dashed;opacity:.8}
+.chArch span{-webkit-line-clamp:3 !important}
+.chArch small{font-size:11px}
+.msg{position:relative;padding-right:22px}
+.mdel{position:absolute;top:2px;right:3px;background:none;border:none;color:var(--muted);opacity:.35;font-size:14px;line-height:1;padding:2px 4px;min-height:0 !important;min-width:0 !important}
+.mdel:hover,.mdel:focus{opacity:1;color:var(--err)}
 .tbadge{position:absolute;top:8px;right:10px;background:var(--acc2);color:#fff;border-radius:99px;font-size:12px;font-style:normal;padding:1px 8px}
 .tile.blepick{height:auto !important;min-height:52px;padding:12px 14px;width:100%;margin-bottom:8px;flex-direction:row;justify-content:flex-start}
 .blepick span{font-size:16px}
@@ -410,6 +417,11 @@ nav#nav,#navBackdrop{display:none !important}
     <div><label>Clave secreta (32 caracteres hex)</label>
       <input id="chKey" class="mono" maxlength="32" placeholder="vacío = se deriva de #nombre o se genera aleatoria"></div>
     <div class="row"><button class="sm" id="chPublic">Usar «Public»</button><button class="sm" id="chRandom">🎲 Clave aleatoria</button></div>
+    <div id="chPubOpts" class="card" style="padding:10px;background:var(--panel2)" hidden>
+      <b>Canal público</b>
+      <p class="muted" style="margin:4px 0 8px;font-size:12px"><b>Desactivar</b>: sigue en el nodo, pero la web ignora sus mensajes y lo oculta del inicio. <b>Archivar</b>: se quita del nodo (deja de recibirlo y libera la ranura) y se guarda aquí para reactivarlo cuando quieras.</p>
+      <div class="row" style="gap:6px"><button class="sm" id="chPubToggle">🔕 Desactivar en la web</button><button class="sm" id="chPubArchive">📦 Archivar</button></div>
+    </div>
     <p class="muted" style="margin:0;font-size:12px">Nombre con <b>#</b> (p. ej. <span class="mono">#madrid</span>): canal hashtag público; su clave sale del propio nombre y cualquiera que lo escriba entra. Para un canal privado, usa una clave aleatoria y compártela solo con quien quieras.</p>
   </div>
   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="danger" id="chDelete" style="margin-right:auto">🗑 Borrar canal</button><button id="chCancel">Cancelar</button><button class="pri" id="chSave">Guardar canal</button></div>
@@ -1024,7 +1036,9 @@ async function loadChannels(){
   }
   for (const c of chs) if (!c.empty) { try { c.hash = (await sha256(c.secret))[0]; } catch {} }
   if (sess !== session) return;
-  S.channels = chs; renderChannels(); renderConvs(); renderChanChat();
+  S.channels = chs;
+  { const l = archList(); const keep = l.filter(a => !chs.some(c => !c.empty && c.keyHex === a.keyHex)); if (keep.length !== l.length) archSave(keep); }
+  renderChannels(); renderConvs(); renderChanChat();
   const failed = chs.filter(c => c.failed).length;
   if (failed) toast('No se pudieron leer ' + failed + ' ranuras de canal. Pulsa «Recargar» en Canales.', 'warn');
 }
@@ -1141,6 +1155,7 @@ function handleIncoming(f){
     let sender = null, text = raw; const m = raw.match(/^([^:]{1,32}):\s?([\s\S]*)$/);
     if (m) { sender = m[1]; text = m[2]; }
     if (isBlockedName(sender)) { blockedDropped++; return; }
+    if (isChIdxOff(ch)) return;
     const msg = { dir: 'in', text, ts, snr, path, tt, sender };
     if (addMsg('ch:' + ch, msg)) {
       const chi = S.channels.find(x => x.idx === ch);
@@ -1981,17 +1996,53 @@ function renderPending(){
     ' <span class="mono muted">' + c.prefix + '</span></span><span class="row"><button class="sm pri" data-add="' + c.pubHex + '">Añadir</button><button class="sm" data-ign="' + c.pubHex + '">Ignorar</button><button class="sm danger" data-pblock="' + c.pubHex + '">🚫 Bloquear</button></span></div>').join('');
 }
 function renderChannels(){ renderNavChannels(); renderHomeChannels(); }
+
+const OFF_KEY = 'mmg_ch_off';
+function isPublicCh(c){ return !!c && (c.keyHex === PUBLIC_KEY_HEX || /^public$/i.test(c.name || '')); }
+function isChOff(c){ return !!c && !!loadJ(OFF_KEY, {})[c.keyHex || c.name]; }
+function isChIdxOff(i){ return isChOff(S.channels.find(x => x.idx === i)); }
+function setChOff(c, off){ const m = loadJ(OFF_KEY, {}); const id = c.keyHex || c.name; if (off) m[id] = 1; else delete m[id]; saveJ(OFF_KEY, m); }
+function archKey(){ return S.self ? 'mmg_arch_' + S.self.pubHex.slice(0, 16) : null; }
+function archList(){ const k = archKey(); return k ? loadJ(k, []) : []; }
+function archSave(l){ const k = archKey(); if (k) saveJ(k, l); }
+async function archivePublic(c){
+  if (!confirm('¿Archivar «' + c.name + '»? Se quitará del nodo (dejará de recibirlo) y podrás reactivarlo desde «Todos los canales».')) return;
+  $('chDlg').close();
+  await act(async () => {
+    const l = archList().filter(x => x.keyHex !== c.keyHex); l.push({ name: c.name, keyHex: c.keyHex, idx: c.idx }); archSave(l);
+    await simple(new W().u8(CMD.SET_CHANNEL).u8(c.idx).fixed('', 32).bytes(new Uint8Array(16)).out(), [RESP.OK]);
+    if (S.chView === c.idx) showChannelList();
+    await loadChannels();
+  }, 'Canal archivado: el nodo ya no lo recibe');
+}
+async function restoreArchived(keyHex){
+  const a = archList().find(x => x.keyHex === keyHex); if (!a) return;
+  await act(async () => {
+    if (!S.channels.some(c => !c.empty && c.keyHex === keyHex)) {
+      const free = S.channels.filter(c => c.empty);
+      if (!free.length) throw new Error('No hay ranuras libres en el nodo para reactivarlo');
+      const slot = free.find(c => c.idx === a.idx) || free[0];
+      await simple(new W().u8(CMD.SET_CHANNEL).u8(slot.idx).fixed(a.name, 32).bytes(unhex(a.keyHex)).out(), [RESP.OK]);
+    }
+    archSave(archList().filter(x => x.keyHex !== keyHex));
+    await loadChannels();
+  }, 'Canal reactivado');
+}
 function chLabel(c){ const n = c.name || ''; return 'Canal ' + (/^public$/i.test(n) ? 'Público' : n); }
 function chTile(c){
-  const u = S.unread['ch:' + c.idx] || 0;
-  return '<button class="tile chtile" data-opench="' + c.idx + '"><b>📡</b><span>' + esc(chLabel(c)) + '</span>' + (u ? '<i class="tbadge">' + u + '</i>' : '') + '</button>';
+  const u = S.unread['ch:' + c.idx] || 0, off = isChOff(c);
+  return '<button class="tile chtile' + (off ? ' chOff' : '') + '" data-opench="' + c.idx + '"><b>' + (off ? '🔕' : '📡') + '</b><span>' + esc(chLabel(c)) + (off ? ' (desactivado)' : '') + '</span>' + (u && !off ? '<i class="tbadge">' + u + '</i>' : '') + '</button>';
 }
 function renderHomeChannels(){
   const used = S.channels.filter(c => !c.empty);
-  const chU = used.reduce((a, c) => a + (S.unread['ch:' + c.idx] || 0), 0);
-  $('homeChannels').innerHTML = used.slice(0, 10).map(chTile).join('') || '<div class="muted">Sin canales</div>';
+  const active = used.filter(c => !isChOff(c));
+  const chU = active.reduce((a, c) => a + (S.unread['ch:' + c.idx] || 0), 0);
+  $('homeChannels').innerHTML = active.slice(0, 10).map(chTile).join('') || '<div class="muted">Sin canales</div>';
   $('tbAllCh').hidden = !chU; $('tbAllCh').textContent = chU;
-  $('allChannels').innerHTML = used.map(chTile).join('') + (transport ? '<button class="tile chtile" data-addch="1"><b>＋</b><span>Añadir canal</span></button>' : '');
+  const arch = transport ? archList() : [];
+  $('allChannels').innerHTML = used.map(chTile).join('') +
+    arch.map(a => '<button class="tile chtile chArch" data-restore="' + a.keyHex + '" title="Archivado: toca para reactivarlo"><b>📦</b><span>' + esc(chLabel(a)) + '<br><small class="muted">Reactivar</small></span></button>').join('') +
+    (transport ? '<button class="tile chtile" data-addch="1"><b>＋</b><span>Añadir canal</span></button>' : '');
 }
 function openChannelEditor(idx){
   const editing = idx != null ? S.channels.find(c => c.idx == idx) : null;
@@ -2003,6 +2054,9 @@ function openChannelEditor(idx){
   $('chDlgTitle').textContent = editing ? 'Editar canal «' + editing.name + '»' : 'Añadir canal';
   $('chName').value = editing ? editing.name : ''; $('chKey').value = editing ? editing.keyHex : '';
   $('chDelete').hidden = !editing;
+  const pub = editing && isPublicCh(editing);
+  $('chPubOpts').hidden = !pub;
+  if (pub) $('chPubToggle').textContent = isChOff(editing) ? '🔔 Activar en la web' : '🔕 Desactivar en la web';
   $('chDlg').showModal();
 }
 function convList(){
@@ -2066,7 +2120,7 @@ function fillMsgBox(box, key){
     const who = m.dir === 'in' && (m.sender || nh) ? '<div class="who"><span>' + esc(m.sender || '') + '</span><span class="acts">' + routesBtn + replyBtn + '</span></div>' : '';
     const echoBtn = m.dir === 'out' && nh ? ' <button class="reply' + (open ? ' on' : '') + '" data-routes="' + id + '" title="Repetidores que lo reenviaron"><i class="dot-r"></i><small>Repetido por ' + nh + '</small></button>' : '';
     const resendBtn = canResend(key, m) ? '<button class="resend" data-resend="' + id + '" title="Reenviar">↻ Reenviar</button>' : '';
-    return '<div class="msg ' + m.dir + '" data-mid="' + id + '">' + who + linkify(esc(m.text)) + '<div class="meta">' + esc(meta.join(' · ')) + echoBtn + resendBtn + '</div>' + (open ? heardHtml(m) : '') + '</div>';
+    return '<div class="msg ' + m.dir + '" data-mid="' + id + '"><button class="mdel" data-del="' + id + '" title="Borrar este mensaje">×</button>' + who + linkify(esc(m.text)) + '<div class="meta">' + esc(meta.join(' · ')) + echoBtn + resendBtn + '</div>' + (open ? heardHtml(m) : '') + '</div>';
   }).join('') : '<div class="empty">Sin mensajes</div>';
   if (atBottom || box.dataset.key !== key) box.scrollTop = box.scrollHeight;
   box.dataset.key = key;
@@ -2112,7 +2166,8 @@ function renderChanChat(){
   if (S.chView == null) return;
   const ch = S.channels.find(c => c.idx === S.chView && !c.empty);
   if (!ch) { showChannelList(); return; }
-  $('chHead').innerHTML = '<b>📡 ' + esc(ch.name || ('Canal ' + ch.idx)) + '</b> <span class="pill">#' + ch.idx + '</span>' +
+  $('chHead').innerHTML = '<b>' + (isChOff(ch) ? '🔕 ' : '📡 ') + esc(ch.name || ('Canal ' + ch.idx)) + '</b> <span class="pill">#' + ch.idx + '</span>' +
+    (isChOff(ch) ? ' <button class="sm" id="chOn">🔔 Desactivado · Activar</button>' : '') +
     '<span style="margin-left:auto" class="row"><button class="sm" id="chMute" title="' + (isChMuted(ch.idx) ? 'Sonido desactivado' : 'Sonido activado') + '">' + (isChMuted(ch.idx) ? '🔕' : '🔔') + '</button><button class="sm" id="chClear" title="Vaciar historial">🗑 Vaciar</button><button class="sm" data-chedit="' + ch.idx + '" title="Editar canal">✏️ Editar</button></span>';
   fillMsgBox($('chMsgs'), 'ch:' + ch.idx);
 }
@@ -2240,6 +2295,13 @@ function onReply(e){
   const key0 = e.currentTarget.id === 'chMsgs' ? 'ch:' + S.chView : S.active;
   const rs = e.target.closest('[data-resend]');
   if (rs) { resendMsg(key0, rs.dataset.resend); return; }
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    if (!confirm('¿Borrar este mensaje de este dispositivo?')) return;
+    const arr = S.convs[key0] || []; const i = arr.findIndex(x => msgId(x) === del.dataset.del);
+    if (i >= 0) { arr.splice(i, 1); saveStore(); fillMsgBox(e.currentTarget, key0); renderConvs(); }
+    return;
+  }
   const rb = e.target.closest('[data-routes]');
   if (rb) {
     const id = rb.dataset.routes;
@@ -2272,6 +2334,7 @@ $('map').addEventListener('click', e => {
 $('chInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChannelView(); } });
 $('chInput').addEventListener('input', updateChCnt);
 $('chHead').addEventListener('click', e => {
+  if (e.target.closest('#chOn') && S.chView != null) { const c = S.channels.find(x => x.idx === S.chView); setChOff(c, false); renderChanChat(); renderHomeChannels(); toast('Canal activado'); return; }
   if (e.target.closest('#chMute') && S.chView != null) {
     toggleChMute(S.chView); renderChanChat();
     if (!isChMuted(S.chView)) { lastBeep = 0; beep(); }
@@ -2310,6 +2373,14 @@ $('cImport').onclick = () => {
 };
 
 $('chCancel').onclick = () => $('chDlg').close();
+$('chPubToggle').onclick = () => {
+  const c = S.channels.find(x => x.idx == $('chIdx').value); if (!c) return;
+  const off = !isChOff(c); setChOff(c, off);
+  if (off) { delete S.unread['ch:' + c.idx]; saveStore(); }
+  $('chDlg').close(); renderHomeChannels(); renderConvs(); renderChanChat();
+  toast(off ? 'Canal desactivado en la web: sus mensajes se ignoran' : 'Canal activado');
+};
+$('chPubArchive').onclick = () => { const c = S.channels.find(x => x.idx == $('chIdx').value); if (c) archivePublic(c); };
 $('chDelete').onclick = () => {
   const c = S.channels.find(x => x.idx == $('chIdx').value); if (!c) return;
   if (!confirm('¿Borrar el canal «' + c.name + '»?')) return;
@@ -2460,6 +2531,7 @@ function onChannelTile(e){
   const o = e.target.closest('[data-opench]'); if (o) return openChannelView(+o.dataset.opench);
   if (e.target.closest('[data-allch]')) { showTab('channels'); showChannelList(); return; }
   if (e.target.closest('[data-addch]')) openChannelEditor(null);
+  const rs = e.target.closest('[data-restore]'); if (rs) restoreArchived(rs.dataset.restore);
 }
 $('homeChannels').onclick = onChannelTile;
 $('allChannels').onclick = onChannelTile;
